@@ -12,10 +12,15 @@ import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { Plan } from "@prisma/client";
 
-const redis = new Redis({
-  url: process.env.UPSTASH_REDIS_REST_URL!,
-  token: process.env.UPSTASH_REDIS_REST_TOKEN!,
-});
+const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
+const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+const redis =
+  redisUrl && redisToken
+    ? new Redis({
+        url: redisUrl,
+        token: redisToken,
+      })
+    : null;
 
 // Requests per minute, per plan tier
 const PLAN_LIMITS: Record<Plan, number> = {
@@ -28,6 +33,7 @@ const PLAN_LIMITS: Record<Plan, number> = {
 const limiters = new Map<Plan, Ratelimit>();
 
 function getLimiter(plan: Plan) {
+  if (!redis) return null;
   if (!limiters.has(plan)) {
     limiters.set(
       plan,
@@ -43,12 +49,33 @@ function getLimiter(plan: Plan) {
 
 export async function checkRateLimit(apiKeyId: string, plan: Plan) {
   const limiter = getLimiter(plan);
-  const result = await limiter.limit(apiKeyId);
-  return {
-    allowed: result.success,
-    remaining: result.remaining,
-    resetAt: result.reset,
-  };
+  if (!limiter) {
+    console.warn("[rate-limit] Upstash Redis not configured; failing open.");
+    return {
+      allowed: true,
+      remaining: PLAN_LIMITS[plan],
+      resetAt: 0,
+    };
+  }
+
+  try {
+    const result = await limiter.limit(apiKeyId);
+    if (result.reason === "timeout") {
+      console.warn(`[rate-limit] Upstash Redis timed out for key ${apiKeyId}; failing open.`);
+    }
+    return {
+      allowed: result.success,
+      remaining: result.remaining,
+      resetAt: result.reset,
+    };
+  } catch (err) {
+    console.warn(`[rate-limit] Upstash Redis error for key ${apiKeyId}; failing open:`, err);
+    return {
+      allowed: true,
+      remaining: PLAN_LIMITS[plan],
+      resetAt: 0,
+    };
+  }
 }
 
 /**
