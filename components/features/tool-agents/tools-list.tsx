@@ -20,11 +20,13 @@ import {
   Library,
   Sparkles,
   Check,
+  Server,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { toast } from "@/lib/hooks/use-toast";
 import { ToolDefinitionModal, type ToolItem } from "./tool-definition-modal";
+import { McpServerModal } from "./mcp-server-modal";
 import { PREBUILT_TOOLS, type PrebuiltToolPreset } from "./prebuilt-tools";
 
 type Props = {
@@ -44,11 +46,19 @@ const PRESET_ICONS: Record<string, React.ReactNode> = {
 export function ToolsList({ toolAgentId, initialTools }: Props) {
   const [tools, setTools] = useState<ToolItem[]>(initialTools);
   const [modalOpen, setModalOpen] = useState(false);
+  const [mcpModalOpen, setMcpModalOpen] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [addingPresetId, setAddingPresetId] = useState<string | null>(null);
 
   const attachedNames = new Set(tools.map((t) => t.name));
+  const mcpServers = Array.from(
+    new Set(
+      tools
+        .filter((t) => t.url.includes("#mcp_tool="))
+        .map((t) => t.url.split("#mcp_tool=")[0])
+    )
+  );
 
   async function handleAddPreset(preset: PrebuiltToolPreset) {
     setAddingPresetId(preset.id);
@@ -143,10 +153,30 @@ export function ToolsList({ toolAgentId, initialTools }: Props) {
             </p>
           </div>
 
-          <Button onClick={() => setModalOpen(true)}>
-            <Plus size={16} className="mr-1.5" /> Add Custom Tool
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" onClick={() => setMcpModalOpen(true)}>
+              <Server size={15} className="mr-1.5" /> Add MCP Server
+            </Button>
+            <Button onClick={() => setModalOpen(true)}>
+              <Plus size={16} className="mr-1.5" /> Add Custom Tool
+            </Button>
+          </div>
         </div>
+
+        {mcpServers.length > 0 && (
+          <div className="mt-4 rounded-lg border border-cyan-500/20 bg-cyan-500/5 px-4 py-3 text-xs text-muted flex flex-wrap items-center gap-2">
+            <Server size={13} className="text-cyan-400 shrink-0" />
+            <span className="font-medium text-text">Connected MCP servers:</span>
+            {mcpServers.map((srv) => (
+              <span
+                key={srv}
+                className="rounded border border-cyan-500/30 bg-surface px-2 py-0.5 font-mono text-[11px] text-cyan-300"
+              >
+                {srv}
+              </span>
+            ))}
+          </div>
+        )}
 
         {tools.length === 0 ? (
           <div className="mt-6 rounded-lg border border-dashed border-line bg-surface/50 p-8">
@@ -177,12 +207,18 @@ export function ToolsList({ toolAgentId, initialTools }: Props) {
                       className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                         tool.url.startsWith("internal://rag/")
                           ? "bg-purple-500/10 text-purple-400 border border-purple-500/20"
+                          : tool.url.includes("#mcp_tool=")
+                          ? "bg-cyan-500/10 text-cyan-400 border border-cyan-500/20"
                           : tool.method === "GET"
                           ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                           : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
                       }`}
                     >
-                      {tool.url.startsWith("internal://rag/") ? "RAG" : tool.method}
+                      {tool.url.startsWith("internal://rag/")
+                        ? "RAG"
+                        : tool.url.includes("#mcp_tool=")
+                        ? "MCP"
+                        : tool.method}
                     </span>
                     {!tool.enabled && (
                       <span className="rounded bg-muted/20 px-1.5 py-0.5 text-[10px] font-medium text-muted">
@@ -306,6 +342,13 @@ export function ToolsList({ toolAgentId, initialTools }: Props) {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         onSaved={(newTool) => setTools((prev) => [...prev, newTool])}
+      />
+
+      <McpServerModal
+        toolAgentId={toolAgentId}
+        open={mcpModalOpen}
+        onClose={() => setMcpModalOpen(false)}
+        onImported={(imported) => setTools((prev) => [...prev, ...imported])}
       />
     </div>
   );

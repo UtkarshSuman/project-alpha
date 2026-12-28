@@ -19,6 +19,7 @@ import Groq from "groq-sdk";
 import type { ChatCompletionTool } from "groq-sdk/resources/chat/completions";
 import { assertUrlIsSafe } from "@/lib/security/ssrf-guard";
 import { retrieveRelevantChunks } from "@/lib/ai/retrieve";
+import { callMcpTool, parseMcpToolUrl } from "@/lib/ai/mcp-client";
 import type { ToolDefinition } from "@prisma/client";
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
@@ -76,13 +77,22 @@ async function executeRagTool(chatbotId: string, args: Record<string, unknown>):
 }
 
 async function executeTool(tool: ToolDefinition, args: Record<string, unknown>): Promise<string> {
-  // Built-in RAG knowledge base tool: internal://rag/<chatbotId>
+  // 1. Built-in RAG knowledge base tool: internal://rag/<chatbotId>
   if (tool.url.startsWith("internal://rag/")) {
     const chatbotId = tool.url.slice("internal://rag/".length).trim();
     if (!chatbotId) {
       return "Error: invalid internal RAG knowledge base target.";
     }
     return executeRagTool(chatbotId, args);
+  }
+
+  // 2. Remote MCP server tool: https://server/mcp#mcp_tool=<toolName>
+  const mcpTarget = parseMcpToolUrl(tool.url);
+  if (mcpTarget) {
+    const headers: Record<string, string> = {
+      ...((tool.headers as Record<string, string> | null) ?? {}),
+    };
+    return callMcpTool(mcpTarget.serverUrl, mcpTarget.remoteToolName, args, headers);
   }
 
   await assertUrlIsSafe(tool.url); // throws if unsafe — caller catches and reports to LLM as a tool error
