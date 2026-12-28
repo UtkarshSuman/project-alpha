@@ -22,9 +22,23 @@ import { MascotGuidePanel } from "./mascot-guide-panel";
 import { useGuideContext } from "./guide-context";
 import { useGlobalGuideListener } from "./use-guide";
 
-// Bottom-right offset from viewport edge
+// Default bottom-right offset from viewport edge
 const OFFSET_RIGHT = 24;
 const OFFSET_BOTTOM = 24;
+const EDGE_MARGIN = 8;
+const DRAG_THRESHOLD_PX = 6;
+const POSITION_STORAGE_KEY = "uveriq_mascot_pos";
+
+type WidgetPos = { left: number; top: number };
+
+function clampPos(pos: WidgetPos, width: number, height: number): WidgetPos {
+  const maxLeft = Math.max(EDGE_MARGIN, window.innerWidth - width - EDGE_MARGIN);
+  const maxTop = Math.max(EDGE_MARGIN, window.innerHeight - height - EDGE_MARGIN);
+  return {
+    left: Math.min(Math.max(EDGE_MARGIN, pos.left), maxLeft),
+    top: Math.min(Math.max(EDGE_MARGIN, pos.top), maxTop),
+  };
+}
 
 export function UveriqGuide() {
   const {
@@ -43,13 +57,115 @@ export function UveriqGuide() {
   useGlobalGuideListener();
 
   // Show idle bubble after 8s of no interaction, only when panel is closed.
-  // We avoid synchronous setState in the effect body by clearing the timer
-  // and letting the state naturally reset via the conditional render below.
   const [isReacting, setIsReacting] = useState(false);
   const showIdleBubbleRef = useRef(false);
   const [showIdleBubble, setShowIdleBubble] = useState(false);
   const idleBubbleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Draggable position (persisted in localStorage so it stays where dropped)
+  const [position, setPosition] = useState<WidgetPos | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStateRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originLeft: number;
+    originTop: number;
+    moved: boolean;
+  } | null>(null);
+  const suppressClickRef = useRef(false);
+
+  // Load saved position on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(POSITION_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as Partial<WidgetPos>;
+      if (typeof parsed.left === "number" && typeof parsed.top === "number") {
+        setPosition(clampPos({ left: parsed.left, top: parsed.top }, 72, 72));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
+
+  // Keep saved position inside viewport when window resizes
+  useEffect(() => {
+    function handleResize() {
+      setPosition((prev) => {
+        if (!prev) return prev;
+        const rect = containerRef.current?.getBoundingClientRect();
+        return clampPos(prev, rect?.width ?? 72, rect?.height ?? 72);
+      });
+    }
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  const handlePointerDown = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    dragStateRef.current = {
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      originLeft: rect.left,
+      originTop: rect.top,
+      moved: false,
+    };
+    suppressClickRef.current = false;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }, []);
+
+  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
+    const state = dragStateRef.current;
+    if (!state || state.pointerId !== e.pointerId) return;
+    const dx = e.clientX - state.startX;
+    const dy = e.clientY - state.startY;
+    if (!state.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD_PX) return;
+    state.moved = true;
+    suppressClickRef.current = true;
+    setIsDragging(true);
+    setShowIdleBubble(false);
+
+    const rect = containerRef.current?.getBoundingClientRect();
+    const next = clampPos(
+      { left: state.originLeft + dx, top: state.originTop + dy },
+      rect?.width ?? 72,
+      rect?.height ?? 72
+    );
+    setPosition(next);
+  }, []);
+
+  const handlePointerEnd = useCallback((e: React.PointerEvent<HTMLButtonElement>) => {
+    const state = dragStateRef.current;
+    if (!state || state.pointerId !== e.pointerId) return;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    dragStateRef.current = null;
+    setIsDragging(false);
+
+    if (state.moved) {
+      const rect = containerRef.current?.getBoundingClientRect();
+      if (rect) {
+        const finalPos = clampPos({ left: rect.left, top: rect.top }, rect.width, rect.height);
+        setPosition(finalPos);
+        try {
+          localStorage.setItem(POSITION_STORAGE_KEY, JSON.stringify(finalPos));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      // Clear click suppression right after the browser fires the trailing click event
+      setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 0);
+    }
+  }, []);
 
   useEffect(() => {
     if (idleBubbleTimer.current) clearTimeout(idleBubbleTimer.current);
@@ -70,8 +186,12 @@ export function UveriqGuide() {
     };
   }, [isOpen, isTourActive, idleMessage]);
 
-  // Hide idle bubble when user opens panel
+  // Hide idle bubble when user opens panel (ignore clicks produced by dragging)
   const handleToggle = useCallback(() => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false;
+      return;
+    }
     setShowIdleBubble(false);
     if (mode === "reactive") {
       setIsReacting(true);
@@ -131,12 +251,14 @@ export function UveriqGuide() {
         ref={containerRef}
         style={{
           position: "fixed",
-          bottom: OFFSET_BOTTOM,
-          right: OFFSET_RIGHT,
+          ...(position
+            ? { left: position.left, top: position.top }
+            : { bottom: OFFSET_BOTTOM, right: OFFSET_RIGHT }),
           zIndex: 9000,
           display: "flex",
           flexDirection: "column",
           alignItems: "flex-end",
+          userSelect: isDragging ? "none" : undefined,
         }}
       >
         {/* Tooltip / speech bubble */}
@@ -252,10 +374,14 @@ export function UveriqGuide() {
             </button>
           )}
 
-          {/* Main mascot button */}
+          {/* Main mascot button (drag with finger or mouse to move anywhere) */}
           <button
             onClick={handleToggle}
             onDoubleClick={triggerReaction}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerEnd}
+            onPointerCancel={handlePointerEnd}
             aria-label={
               isOpen
                 ? "Close Uveriq assistant"
@@ -268,12 +394,15 @@ export function UveriqGuide() {
               border: "1px solid var(--line)",
               borderRadius: "50%",
               padding: 4,
-              cursor: "pointer",
+              cursor: isDragging ? "grabbing" : "grab",
+              touchAction: "none",
               boxShadow: "var(--shadow-elevate-md)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              transition: "box-shadow 200ms ease, border-color 200ms ease",
+              transition: isDragging
+                ? "none"
+                : "box-shadow 200ms ease, border-color 200ms ease",
               position: "relative",
             }}
             onMouseEnter={(e) => {

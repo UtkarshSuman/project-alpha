@@ -8,25 +8,47 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Send, RotateCcw, X } from "lucide-react";
 import { useGuideContext } from "./guide-context";
-import { chatFaqs } from "./guide-config";
+import { chatFaqs, genericResponses } from "./guide-config";
 
-// Simple fuzzy match — checks if any word in the question is in the user query
+// Match greetings/generic small-talk first, then scored FAQ keyword match
 function findAnswer(query: string): string | null {
-  const q = query.toLowerCase();
-  for (const faq of chatFaqs) {
-    const keywords = faq.q.toLowerCase().split(/\W+/).filter((w) => w.length > 3);
-    if (keywords.some((kw) => q.includes(kw))) {
-      return faq.a;
+  const trimmed = query.trim();
+  if (!trimmed) return null;
+
+  // 1. Generic conversational patterns (greetings, identity, thanks, bye)
+  for (const entry of genericResponses) {
+    if (entry.patterns.some((re) => re.test(trimmed))) {
+      return entry.a;
     }
   }
-  return null;
+
+  // 2. Scored FAQ match (handles short keywords like "api", "pdf", "key")
+  const q = trimmed.toLowerCase();
+  let bestFaq: { a: string; score: number } | null = null;
+
+  for (const faq of chatFaqs) {
+    const questionWords = faq.q.toLowerCase().split(/\W+/).filter((w) => w.length > 3);
+    const allKeywords = Array.from(new Set([...(faq.keywords ?? []), ...questionWords]));
+    let score = 0;
+    for (const kw of allKeywords) {
+      if (q.includes(kw)) {
+        score += kw.includes(" ") ? 2 : 1;
+      }
+    }
+    if (score > 0 && (!bestFaq || score > bestFaq.score)) {
+      bestFaq = { a: faq.a, score };
+    }
+  }
+
+  return bestFaq?.a ?? null;
 }
 
-// Minimal markdown — bold and inline code only
+// Minimal markdown — bold, inline code, and line breaks
 function renderMd(text: string): string {
   return text
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/`(.+?)`/g, "<code style=\"font-family:var(--font-mono);font-size:11px;background:var(--surface-hover);padding:1px 4px;border-radius:3px\">$1</code>");
+    .replace(/`(.+?)`/g, "<code style=\"font-family:var(--font-mono);font-size:11px;background:var(--surface-hover);padding:1px 4px;border-radius:3px\">$1</code>")
+    .replace(/\n/g, "<br/>");
 }
 
 type Props = {
@@ -266,16 +288,12 @@ export function MascotChatPanel({ onClose }: Props) {
               <button
                 key={i}
                 onClick={() => {
-                  setInput(faq.q);
-                  setTimeout(() => {
-                    sendMessage();
-                  }, 50);
                   addChatMessage({ role: "user", content: faq.q });
                   setIsTyping(true);
                   setTimeout(() => {
                     addChatMessage({ role: "assistant", content: faq.a });
                     setIsTyping(false);
-                  }, 700);
+                  }, 500);
                 }}
                 style={{
                   background: "var(--surface-hover)",
