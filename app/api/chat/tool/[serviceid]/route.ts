@@ -125,6 +125,7 @@ export async function POST(req: Request, { params }: RouteParams) {
             prisma.agentMessage.create({ data: { conversationId: conversation!.id, role: "user", content: message } }),
             prisma.agentMessage.create({ data: { conversationId: conversation!.id, role: "assistant", content: fullReply } }),
             prisma.service.update({ where: { id: service.id }, data: { messagesUsedThisPeriod: { increment: 1 } } }),
+            prisma.organization.update({ where: { id: service.orgId }, data: { messagesUsedThisPeriod: { increment: 1 } } }),
           ]);
           controller.close();
           return;

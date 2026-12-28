@@ -86,7 +86,7 @@ export async function POST(req: Request, { params }: RouteParams) {
 
     let apiKey: Awaited<ReturnType<typeof validateApiKey>> = null;
     let chatbot: any = null;
-    let service: { id: string; plan: any; messageQuota: number; messagesUsedThisPeriod: number } | null = null;
+    let service: { id: string; orgId: string; plan: any; messageQuota: number; messagesUsedThisPeriod: number } | null = null;
     let isPlaygroundSession = false;
 
     if (rawKey) {
@@ -292,6 +292,7 @@ ${hasContext ? `Use the following context to answer the user's question. If the 
           if (!isPlaygroundSession && apiKey && service) {
             persistOps.push(
               prisma.service.update({ where: { id: service.id }, data: { messagesUsedThisPeriod: { increment: 1 } } }),
+              prisma.organization.update({ where: { id: service.orgId }, data: { messagesUsedThisPeriod: { increment: 1 } } }),
               prisma.usageLog.create({
                 data: {
                   apiKeyId: apiKey.id,

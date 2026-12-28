@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 // FEATURE: Billing page — passes billing mode + free-plan config down
 import { prisma } from "@/lib/db/prisma";
 import { requireOrg } from "@/lib/auth/session";

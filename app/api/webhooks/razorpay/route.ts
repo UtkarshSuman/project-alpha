@@ -8,8 +8,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyWebhookSignature } from "@/lib/billing/verify-signature";
-import { planFromRazorpayPlanId, PLAN_QUOTAS } from "@/lib/billing/plans";
-import { syncOrgServicesPlan } from "@/lib/billing/service-limits";
+import { planFromRazorpayPlanId } from "@/lib/billing/plans";
+import { applyOrgPlanChange } from "@/lib/billing/service-limits";
 
 export async function POST(req: Request) {
   const rawBody = await req.text();
@@ -32,19 +32,13 @@ export async function POST(req: Request) {
 
         const plan = planFromRazorpayPlanId(subscription.plan_id) ?? "STARTER";
 
-        await prisma.organization.update({
-          where: { id: orgId },
-          data: {
-            razorpaySubscriptionId: subscription.id,
-            plan,
-            planStatus: "active",
-            messageQuota: PLAN_QUOTAS[plan],
-            // Reset usage on each successful charge (renewal), not on activation-only
-            ...(event.event === "subscription.charged" ? { messagesUsedThisPeriod: 0 } : {}),
-            currentPeriodEnd: subscription.current_end ? new Date(subscription.current_end * 1000) : undefined,
-          },
+        await applyOrgPlanChange(orgId, plan, {
+          razorpaySubscriptionId: subscription.id,
+          planStatus: "active",
+          // Reset usage on each successful charge (renewal), not on activation-only
+          resetUsage: event.event === "subscription.charged",
+          currentPeriodEnd: subscription.current_end ? new Date(subscription.current_end * 1000) : undefined,
         });
-        await syncOrgServicesPlan(orgId, plan);
         break;
       }
 
@@ -54,16 +48,11 @@ export async function POST(req: Request) {
         const orgId = subscription.notes?.orgId;
         if (!orgId) break;
 
-        await prisma.organization.update({
-          where: { id: orgId },
-          data: {
-            plan: "FREE",
-            planStatus: "cancelled",
-            messageQuota: PLAN_QUOTAS.FREE,
-            razorpaySubscriptionId: null,
-          },
+        await applyOrgPlanChange(orgId, "FREE", {
+          planStatus: "cancelled",
+          razorpaySubscriptionId: null,
+          currentPeriodEnd: null,
         });
-        await syncOrgServicesPlan(orgId, "FREE");
         break;
       }
 
@@ -73,10 +62,16 @@ export async function POST(req: Request) {
         const orgId = entity?.notes?.orgId;
         if (!orgId) break;
 
-        await prisma.organization.update({
-          where: { id: orgId },
-          data: { planStatus: "past_due" },
-        });
+        await prisma.$transaction([
+          prisma.organization.update({
+            where: { id: orgId },
+            data: { planStatus: "past_due" },
+          }),
+          prisma.service.updateMany({
+            where: { orgId },
+            data: { planStatus: "past_due" },
+          }),
+        ]);
         break;
       }
     }

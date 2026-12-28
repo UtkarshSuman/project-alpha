@@ -4,16 +4,15 @@
 // ============================================================================
 
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
 import { requireOrg, UnauthorizedError } from "@/lib/auth/session";
 import { razorpay } from "@/lib/billing/razorpay";
-import { PLAN_TO_RAZORPAY_PLAN_ID, PLAN_QUOTAS } from "@/lib/billing/plans";
+import { PLAN_TO_RAZORPAY_PLAN_ID } from "@/lib/billing/plans";
 import { BILLING_MODE } from "@/lib/billing/config";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth/auth-options";
 import { Plan } from "@prisma/client";
 import { nanoid } from "nanoid";
-import { syncOrgServicesPlan } from "@/lib/billing/service-limits";
+import { applyOrgPlanChange } from "@/lib/billing/service-limits";
 
 export async function POST(req: Request) {
   try {
@@ -31,17 +30,11 @@ export async function POST(req: Request) {
     // reachable when BILLING_MODE=mock, which is itself forced to
     // "razorpay" in production — see lib/billing/config.ts.
     if (BILLING_MODE === "mock") {
-      await prisma.organization.update({
-        where: { id: orgId },
-        data: {
-          razorpaySubscriptionId: `mock_sub_${nanoid()}`,
-          plan,
-          planStatus: "active",
-          messageQuota: PLAN_QUOTAS[plan],
-          messagesUsedThisPeriod: 0,
-        },
+      await applyOrgPlanChange(orgId, plan, {
+        razorpaySubscriptionId: `mock_sub_${nanoid()}`,
+        planStatus: "active",
+        resetUsage: true,
       });
-      await syncOrgServicesPlan(orgId, plan);
       return NextResponse.json({ mock: true });
     }
 

@@ -88,6 +88,13 @@ const plans: PlanDefinition[] = [
   },
 ];
 
+const PLAN_RANK: Record<Plan, number> = {
+  FREE: 0,
+  STARTER: 1,
+  PRO: 2,
+  SCALE: 3,
+};
+
 export function BillingPlanSwitcher({
   currentPlan,
   billingMode,
@@ -273,6 +280,7 @@ export function BillingPlanSwitcher({
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {plans.map((plan) => {
           const isCurrent = plan.id === currentPlan;
+          const isUpgrade = PLAN_RANK[plan.id] > PLAN_RANK[currentPlan];
           const isFreeDisabled = plan.id === "FREE" && !freePlanEnabled;
           const isLoading = loadingPlan === plan.id;
 
@@ -350,7 +358,7 @@ export function BillingPlanSwitcher({
                     ) : (
                       <>
                         <Rocket className="h-3.5 w-3.5" />
-                        Upgrade to {plan.name}
+                        {isUpgrade ? `Upgrade to ${plan.name}` : `Switch to ${plan.name}`}
                       </>
                     )}
                   </Button>

@@ -4,8 +4,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { requireOrg, UnauthorizedError } from "@/lib/auth/session";
 import { razorpay } from "@/lib/billing/razorpay";
-import { PLAN_QUOTAS } from "@/lib/billing/plans";
-import { syncOrgServicesPlan } from "@/lib/billing/service-limits";
+import { applyOrgPlanChange } from "@/lib/billing/service-limits";
 
 export async function POST() {
   try {
@@ -21,17 +20,11 @@ export async function POST() {
       await razorpay.subscriptions.cancel(org.razorpaySubscriptionId, undefined);
     }
 
-    await prisma.organization.update({
-      where: { id: orgId },
-      data: {
-        plan: "FREE",
-        planStatus: "cancelled",
-        messageQuota: PLAN_QUOTAS.FREE,
-        razorpaySubscriptionId: null,
-      },
+    await applyOrgPlanChange(orgId, "FREE", {
+      planStatus: "cancelled",
+      razorpaySubscriptionId: null,
+      currentPeriodEnd: null,
     });
-
-    await syncOrgServicesPlan(orgId, "FREE");
 
     return NextResponse.json({ success: true });
   } catch (err) {

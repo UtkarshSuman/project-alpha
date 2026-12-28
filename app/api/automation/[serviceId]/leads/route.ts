@@ -68,7 +68,10 @@ export async function POST(req: Request, { params }: RouteParams) {
       data: { automationAgentId: agent.id, ...parsed.data, status: "PENDING" },
     });
 
-    await prisma.service.update({ where: { id: service.id }, data: { messagesUsedThisPeriod: { increment: 1 } } });
+    await prisma.$transaction([
+      prisma.service.update({ where: { id: service.id }, data: { messagesUsedThisPeriod: { increment: 1 } } }),
+      prisma.organization.update({ where: { id: service.orgId }, data: { messagesUsedThisPeriod: { increment: 1 } } }),
+    ]);
     await inngest.send({ name: "automation/lead.submitted", data: { leadId: lead.id } });
 
     return NextResponse.json({ success: true, successMessage: agent.successMessage }, { status: 201, headers: corsHeaders() });

@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 // ============================================================================
 // FEATURE: Dashboard Overview — High-level control plane for the organization
 // Aggregates Chatbots, Tool Agents, document indices, message traffic, and quota.

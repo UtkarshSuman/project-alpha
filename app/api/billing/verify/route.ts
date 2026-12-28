@@ -10,11 +10,9 @@
 // ============================================================================
 
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/db/prisma";
 import { requireOrg, UnauthorizedError } from "@/lib/auth/session";
 import { verifyPaymentSignature } from "@/lib/billing/verify-signature";
-import { PLAN_QUOTAS } from "@/lib/billing/plans";
-import { syncOrgServicesPlan } from "@/lib/billing/service-limits";
+import { applyOrgPlanChange } from "@/lib/billing/service-limits";
 import { Plan } from "@prisma/client";
 
 export async function POST(req: Request) {
@@ -34,19 +32,15 @@ export async function POST(req: Request) {
     }
 
     const typedPlan = plan as Plan;
+    if (!["FREE", "STARTER", "PRO", "SCALE"].includes(typedPlan)) {
+      return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
+    }
 
-    await prisma.organization.update({
-      where: { id: orgId },
-      data: {
-        razorpaySubscriptionId: razorpay_subscription_id,
-        plan: typedPlan,
-        planStatus: "active",
-        messageQuota: PLAN_QUOTAS[typedPlan],
-        messagesUsedThisPeriod: 0,
-      },
+    await applyOrgPlanChange(orgId, typedPlan, {
+      razorpaySubscriptionId: razorpay_subscription_id,
+      planStatus: "active",
+      resetUsage: true,
     });
-
-    await syncOrgServicesPlan(orgId, typedPlan);
 
     return NextResponse.json({ success: true });
   } catch (err) {
