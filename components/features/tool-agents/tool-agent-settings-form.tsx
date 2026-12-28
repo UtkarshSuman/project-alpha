@@ -32,8 +32,9 @@ type Props = {
 
 const AVAILABLE_MODELS = [
   { value: "openai/gpt-oss-120b", label: "GPT-OSS 120B (Recommended for Tools)" },
-  { value: "llama-3.3-70b-versatile", label: "Llama 3.3 70B Versatile" },
-  { value: "mixtral-8x7b-32768", label: "Mixtral 8x7B (Fast)" },
+  { value: "openai/gpt-oss-20b", label: "GPT-OSS 20B (Fast)" },
+  { value: "qwen/qwen3.8-27b", label: "Qwen 3.8 27B" },
+  { value: "allam-2-7b", label: "Allam 2 7B" },
 ];
 
 export function ToolAgentSettingsForm({ agent }: Props) {

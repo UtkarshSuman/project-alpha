@@ -6,22 +6,73 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2, Globe, Code2 } from "lucide-react";
+import Link from "next/link";
+import { Plus, Trash2, Globe, Code2, Database } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { toast } from "@/lib/hooks/use-toast";
 import { ToolDefinitionModal, type ToolItem } from "./tool-definition-modal";
 
+export type KnowledgeBaseOption = {
+  id: string;
+  name: string;
+  docCount: number;
+};
+
 type Props = {
   toolAgentId: string;
   initialTools: ToolItem[];
+  knowledgeBases?: KnowledgeBaseOption[];
 };
 
-export function ToolsList({ toolAgentId, initialTools }: Props) {
+export function ToolsList({ toolAgentId, initialTools, knowledgeBases = [] }: Props) {
   const [tools, setTools] = useState<ToolItem[]>(initialTools);
   const [modalOpen, setModalOpen] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [attachingKbId, setAttachingKbId] = useState<string | null>(null);
+
+  const attachedKbUrls = new Set(tools.map((t) => t.url));
+
+  async function handleAttachKnowledgeBase(kb: KnowledgeBaseOption) {
+    setAttachingKbId(kb.id);
+    const safeName = `rag_${kb.name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "kb"}`.slice(0, 56);
+    try {
+      const res = await fetch(`/api/tool-agents/${toolAgentId}/tools`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: safeName,
+          description: `Search the "${kb.name}" RAG knowledge base documents for grounded facts, policies, FAQs, or reference details.`,
+          method: "GET",
+          url: `internal://rag/${kb.id}`,
+          paramsSchema: {
+            type: "object",
+            properties: {
+              query: {
+                type: "string",
+                description: "The search question or topic to retrieve from the knowledge base",
+              },
+            },
+            required: ["query"],
+          },
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error ?? "Failed to attach knowledge base");
+        return;
+      }
+
+      setTools((prev) => [...prev, data.tool]);
+      toast.success(`Connected "${kb.name}" knowledge base (RAG)`);
+    } catch {
+      toast.error("Network error attaching knowledge base");
+    } finally {
+      setAttachingKbId(null);
+    }
+  }
 
   async function handleToggle(toolId: string, currentEnabled: boolean) {
     setTogglingId(toolId);
@@ -88,6 +139,58 @@ export function ToolsList({ toolAgentId, initialTools }: Props) {
         </Button>
       </div>
 
+      {/* RAG Knowledge Base Quick-Attach */}
+      <div className="mt-5 rounded-lg border border-line bg-surface p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="flex items-center gap-1.5 text-sm font-medium text-text">
+              <Database size={14} className="text-accent-2" /> Knowledge Base (RAG)
+            </p>
+            <p className="mt-0.5 text-xs text-muted">
+              Connect a RAG chatbot&apos;s documents so this agent can combine document search with live API tools.
+            </p>
+          </div>
+          <Link
+            href="/chatbots"
+            className="text-xs font-medium text-accent hover:underline shrink-0"
+          >
+            Manage documents →
+          </Link>
+        </div>
+
+        {knowledgeBases.length === 0 ? (
+          <p className="mt-3 text-xs text-muted">
+            No RAG knowledge bases yet.{" "}
+            <Link href="/chatbots?create=1" className="text-accent hover:underline">
+              Create a chatbot & upload documents
+            </Link>{" "}
+            to attach it here.
+          </p>
+        ) : (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {knowledgeBases.map((kb) => {
+              const attached = attachedKbUrls.has(`internal://rag/${kb.id}`);
+              return (
+                <Button
+                  key={kb.id}
+                  type="button"
+                  size="sm"
+                  variant={attached ? "ghost" : "secondary"}
+                  disabled={attached || attachingKbId === kb.id}
+                  loading={attachingKbId === kb.id}
+                  onClick={() => handleAttachKnowledgeBase(kb)}
+                  className="text-xs"
+                >
+                  <Database size={12} className="mr-1.5" />
+                  {kb.name} ({kb.docCount} doc{kb.docCount !== 1 ? "s" : ""})
+                  {attached ? " · Connected" : " · Connect"}
+                </Button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
       {tools.length === 0 ? (
         <div className="mt-8 rounded-lg border border-dashed border-line bg-surface/50 p-8">
           <EmptyState
@@ -115,12 +218,14 @@ export function ToolsList({ toolAgentId, initialTools }: Props) {
                   </span>
                   <span
                     className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                      tool.method === "GET"
+                      tool.url.startsWith("internal://rag/")
+                        ? "bg-purple-500/10 text-purple-400 border border-purple-500/20"
+                        : tool.method === "GET"
                         ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
                         : "bg-blue-500/10 text-blue-400 border border-blue-500/20"
                     }`}
                   >
-                    {tool.method}
+                    {tool.url.startsWith("internal://rag/") ? "RAG" : tool.method}
                   </span>
                   {!tool.enabled && (
                     <span className="rounded bg-muted/20 px-1.5 py-0.5 text-[10px] font-medium text-muted">

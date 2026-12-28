@@ -9,11 +9,29 @@ import { z } from "zod";
 
 type RouteParams = { params: Promise<{ toolagentid: string; toolid: string }> };
 
+const updateToolUrlSchema = z
+  .string()
+  .min(1)
+  .refine(
+    (val) => {
+      if (val.startsWith("internal://rag/")) {
+        return /^internal:\/\/rag\/[a-zA-Z0-9_-]+$/.test(val);
+      }
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch {
+        return false;
+      }
+    },
+    { message: "Must be a valid http(s) URL or internal://rag/<chatbotId>" }
+  );
+
 const updateToolSchema = z.object({
   name: z.string().regex(/^[a-zA-Z0-9_]+$/, "Letters, numbers, underscores only").max(64).optional(),
   description: z.string().min(1).max(500).optional(),
   method: z.enum(["GET", "POST"]).optional(),
-  url: z.string().url().optional(),
+  url: updateToolUrlSchema.optional(),
   headers: z.record(z.string(), z.string()).optional(),
   paramsSchema: z.object({}).passthrough().optional(),
   enabled: z.boolean().optional(),
@@ -42,6 +60,17 @@ export async function PATCH(req: Request, { params }: RouteParams) {
     const parsed = updateToolSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid input" }, { status: 400 });
+    }
+
+    if (parsed.data.url?.startsWith("internal://rag/")) {
+      const targetChatbotId = parsed.data.url.slice("internal://rag/".length);
+      const chatbot = await prisma.chatbot.findUnique({
+        where: { id: targetChatbotId },
+        select: { orgId: true },
+      });
+      if (!chatbot || chatbot.orgId !== orgId) {
+        return NextResponse.json({ error: "Referenced knowledge base chatbot not found" }, { status: 404 });
+      }
     }
 
     const updated = await prisma.toolDefinition.update({

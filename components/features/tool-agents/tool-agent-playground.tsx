@@ -37,6 +37,7 @@ export function ToolAgentPlayground({ serviceId, agentName, welcomeMessage, tool
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [sessionId, setSessionId] = useState<string | undefined>(undefined);
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -54,6 +55,7 @@ export function ToolAgentPlayground({ serviceId, agentName, welcomeMessage, tool
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
 
+    const assistantId = Math.random().toString(36).substring(7);
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setLoading(true);
@@ -62,15 +64,15 @@ export function ToolAgentPlayground({ serviceId, agentName, welcomeMessage, tool
       const res = await fetch(`/api/chat/tool/${serviceId}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userMsg.content }),
+        body: JSON.stringify({ message: userMsg.content, sessionId }),
       });
 
-      const data = await res.json();
       if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
         setMessages((prev) => [
           ...prev,
           {
-            id: Math.random().toString(36).substring(7),
+            id: assistantId,
             role: "assistant",
             content: `Error: ${data.error ?? "Failed to get response"}`,
             timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
@@ -79,20 +81,43 @@ export function ToolAgentPlayground({ serviceId, agentName, welcomeMessage, tool
         return;
       }
 
+      const returnedSessionId = res.headers.get("X-Session-Id");
+      if (returnedSessionId) setSessionId(returnedSessionId);
+
+      // Stream plain-text chunks directly into the assistant message bubble
+      const timestamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
       setMessages((prev) => [
         ...prev,
-        {
-          id: Math.random().toString(36).substring(7),
-          role: "assistant",
-          content: data.reply,
-          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        },
+        { id: assistantId, role: "assistant", content: "", timestamp },
       ]);
+      setLoading(false);
+
+      const reader = res.body?.getReader();
+      if (!reader) {
+        const text = await res.text();
+        setMessages((prev) =>
+          prev.map((m) => (m.id === assistantId ? { ...m, content: text } : m))
+        );
+        return;
+      }
+
+      const decoder = new TextDecoder();
+      let fullText = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        fullText += decoder.decode(value, { stream: true });
+        const snapshot = fullText;
+        setMessages((prev) =>
+          prev.map((m) => (m.id === assistantId ? { ...m, content: snapshot } : m))
+        );
+      }
     } catch {
       setMessages((prev) => [
         ...prev,
         {
-          id: Math.random().toString(36).substring(7),
+          id: assistantId,
           role: "assistant",
           content: "Network error occurred while communicating with the agent.",
           timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
@@ -104,6 +129,7 @@ export function ToolAgentPlayground({ serviceId, agentName, welcomeMessage, tool
   }
 
   function handleReset() {
+    setSessionId(undefined);
     setMessages([
       {
         id: "initial",

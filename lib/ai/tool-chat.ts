@@ -18,23 +18,79 @@
 import Groq from "groq-sdk";
 import type { ChatCompletionTool } from "groq-sdk/resources/chat/completions";
 import { assertUrlIsSafe } from "@/lib/security/ssrf-guard";
+import { retrieveRelevantChunks } from "@/lib/ai/retrieve";
 import type { ToolDefinition } from "@prisma/client";
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
-const MODEL = process.env.GROQ_TOOL_MODEL || "openai/gpt-oss-120b";
+const DEFAULT_MODEL = process.env.GROQ_TOOL_MODEL || "openai/gpt-oss-120b";
+const ALLOWED_FALLBACK_MODELS = new Set([
+  "openai/gpt-oss-120b",
+  "openai/gpt-oss-20b",
+  "qwen/qwen3.8-27b",
+  "allam-2-7b",
+]);
 const MAX_TOOL_ROUNDS = 3;
 const FETCH_TIMEOUT_MS = 8000;
 const MAX_RESPONSE_BYTES = 100_000; // 100KB cap on tool response size fed back to the LLM
 
+export type ToolExecutionOptions = {
+  model?: string;
+  temperature?: number;
+  orgId?: string;
+};
+
+function resolveModel(requested?: string): string {
+  if (requested && ALLOWED_FALLBACK_MODELS.has(requested)) return requested;
+  return DEFAULT_MODEL;
+}
+
 function toOpenAiTool(t: ToolDefinition): ChatCompletionTool {
-  return { type: "function" as const, function: { name: t.name, description: t.description, parameters: t.paramsSchema as Record<string, unknown> } };
+  return {
+    type: "function" as const,
+    function: {
+      name: t.name,
+      description: t.description,
+      parameters: t.paramsSchema as Record<string, unknown>,
+    },
+  };
+}
+
+async function executeRagTool(chatbotId: string, args: Record<string, unknown>): Promise<string> {
+  const query = String(args.query ?? args.question ?? args.q ?? "").trim();
+  if (!query) {
+    return "Error: a non-empty query parameter is required to search the knowledge base.";
+  }
+
+  const chunks = await retrieveRelevantChunks(chatbotId, query);
+  if (chunks.length === 0) {
+    return "No relevant information was found in the knowledge base for this query.";
+  }
+
+  return chunks
+    .map(
+      (c, i) =>
+        `[Source ${i + 1}: ${c.filename} (${Math.round(c.similarity * 100)}% match)]\n${c.content}`
+    )
+    .join("\n\n")
+    .slice(0, MAX_RESPONSE_BYTES);
 }
 
 async function executeTool(tool: ToolDefinition, args: Record<string, unknown>): Promise<string> {
-  await assertUrlIsSafe(tool.url);  // throws if unsafe — caller catches and reports to LLM as a tool error
+  // Built-in RAG knowledge base tool: internal://rag/<chatbotId>
+  if (tool.url.startsWith("internal://rag/")) {
+    const chatbotId = tool.url.slice("internal://rag/".length).trim();
+    if (!chatbotId) {
+      return "Error: invalid internal RAG knowledge base target.";
+    }
+    return executeRagTool(chatbotId, args);
+  }
+
+  await assertUrlIsSafe(tool.url); // throws if unsafe — caller catches and reports to LLM as a tool error
 
   const url = new URL(tool.url);
-  const headers: Record<string, string> = { ...(tool.headers as Record<string, string> | null ?? {}) };
+  const headers: Record<string, string> = {
+    ...((tool.headers as Record<string, string> | null) ?? {}),
+  };
   let body: string | undefined;
   if (tool.method === "GET") {
     Object.entries(args).forEach(([k, v]) => url.searchParams.set(k, String(v)));
@@ -45,7 +101,12 @@ async function executeTool(tool: ToolDefinition, args: Record<string, unknown>):
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(url.toString(), { method: tool.method, headers, body, signal: controller.signal });
+    const res = await fetch(url.toString(), {
+      method: tool.method,
+      headers,
+      body,
+      signal: controller.signal,
+    });
     return (await res.text()).slice(0, MAX_RESPONSE_BYTES);
   } finally {
     clearTimeout(timeout);
@@ -54,16 +115,18 @@ async function executeTool(tool: ToolDefinition, args: Record<string, unknown>):
 
 async function runToolRounds(
   messages: any[],
-  tools: ToolDefinition[]
+  tools: ToolDefinition[],
+  model: string,
+  temperature: number
 ): Promise<{ messages: any[]; finalMessageReady: boolean }> {
   const toolSchemas = tools.map(toOpenAiTool);
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
     const completion = await groq.chat.completions.create({
-      model: MODEL,
+      model,
       messages,
       tools: toolSchemas.length > 0 ? toolSchemas : undefined,
-      temperature: 0.3,
+      temperature,
       max_tokens: 800,
     });
 
@@ -102,12 +165,24 @@ export async function generateToolChatCompletion(
   systemPrompt: string,
   history: { role: "user" | "assistant"; content: string }[],
   userMessage: string,
-  tools: ToolDefinition[]
+  tools: ToolDefinition[],
+  options: ToolExecutionOptions = {}
 ): Promise<string> {
-  const messages: any[] = [{ role: "system", content: systemPrompt }, ...history, { role: "user", content: userMessage }];
-  const { messages: finalMessages } = await runToolRounds(messages, tools);
+  const model = resolveModel(options.model);
+  const temperature = options.temperature ?? 0.3;
+  const messages: any[] = [
+    { role: "system", content: systemPrompt },
+    ...history,
+    { role: "user", content: userMessage },
+  ];
+  const { messages: finalMessages } = await runToolRounds(messages, tools, model, temperature);
 
-  const completion = await groq.chat.completions.create({ model: MODEL, messages: finalMessages, temperature: 0.3, max_tokens: 800 });
+  const completion = await groq.chat.completions.create({
+    model,
+    messages: finalMessages,
+    temperature,
+    max_tokens: 800,
+  });
   return completion.choices[0]?.message?.content ?? "I'm not sure how to respond to that.";
 }
 
@@ -117,12 +192,25 @@ export async function* generateToolChatCompletionStream(
   systemPrompt: string,
   history: { role: "user" | "assistant"; content: string }[],
   userMessage: string,
-  tools: ToolDefinition[]
+  tools: ToolDefinition[],
+  options: ToolExecutionOptions = {}
 ): AsyncGenerator<string> {
-  const messages: any[] = [{ role: "system", content: systemPrompt }, ...history, { role: "user", content: userMessage }];
-  const { messages: finalMessages } = await runToolRounds(messages, tools);
+  const model = resolveModel(options.model);
+  const temperature = options.temperature ?? 0.3;
+  const messages: any[] = [
+    { role: "system", content: systemPrompt },
+    ...history,
+    { role: "user", content: userMessage },
+  ];
+  const { messages: finalMessages } = await runToolRounds(messages, tools, model, temperature);
 
-  const stream = await groq.chat.completions.create({ model: MODEL, messages: finalMessages, temperature: 0.3, max_tokens: 800, stream: true });
+  const stream = await groq.chat.completions.create({
+    model,
+    messages: finalMessages,
+    temperature,
+    max_tokens: 800,
+    stream: true,
+  });
 
   for await (const chunk of stream) {
     const delta = chunk.choices[0]?.delta?.content;

@@ -10,10 +10,11 @@ import Link from "next/link";
 import { ArrowLeft, Zap, Cpu } from "lucide-react";
 import { Tabs, TabPanel, type TabItem } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { ToolsList } from "./tools-list";
+import { ToolsList, type KnowledgeBaseOption } from "./tools-list";
 import { ToolAgentPlayground } from "./tool-agent-playground";
 import { ToolAgentKeysSection, type KeyItem } from "./tool-agent-keys-section";
 import { ToolAgentSettingsForm } from "./tool-agent-settings-form";
+import { ToolAgentAnalytics, type ToolAgentAnalyticsData } from "./tool-agent-analytics";
 import type { ToolItem } from "./tool-definition-modal";
 
 type AgentDetail = {
@@ -35,16 +36,19 @@ type AgentDetail = {
 
 type Props = {
   agent: AgentDetail;
+  knowledgeBases: KnowledgeBaseOption[];
+  analytics: ToolAgentAnalyticsData;
 };
 
 const TABS: TabItem[] = [
-  { id: "tools", label: "Tools" },
+  { id: "tools", label: "Tools & RAG" },
   { id: "playground", label: "Playground" },
+  { id: "analytics", label: "Analytics" },
   { id: "keys", label: "API Keys" },
   { id: "settings", label: "Settings" },
 ];
 
-export function ToolAgentDetailClient({ agent }: Props) {
+export function ToolAgentDetailClient({ agent, knowledgeBases, analytics }: Props) {
   const [activeTab, setActiveTab] = useState("tools");
   const status = agent.tools.length > 0 ? "READY" : "DRAFT";
 
@@ -87,7 +91,11 @@ export function ToolAgentDetailClient({ agent }: Props) {
       {/* Tab Panels */}
       <div>
         <TabPanel id="tools" activeTab={activeTab}>
-          <ToolsList toolAgentId={agent.id} initialTools={agent.tools} />
+          <ToolsList
+            toolAgentId={agent.id}
+            initialTools={agent.tools}
+            knowledgeBases={knowledgeBases}
+          />
         </TabPanel>
 
         <TabPanel id="playground" activeTab={activeTab}>
@@ -95,7 +103,7 @@ export function ToolAgentDetailClient({ agent }: Props) {
             <div className="mb-4">
               <h2 className="font-display text-lg font-medium text-text">Interactive Playground</h2>
               <p className="text-xs text-muted">
-                Test how the model selects and executes attached tools during conversation.
+                Test how the model combines RAG knowledge bases and live API tools with streaming responses.
               </p>
             </div>
             <ToolAgentPlayground
@@ -107,10 +115,15 @@ export function ToolAgentDetailClient({ agent }: Props) {
           </div>
         </TabPanel>
 
+        <TabPanel id="analytics" activeTab={activeTab}>
+          <ToolAgentAnalytics analytics={analytics} />
+        </TabPanel>
+
         <TabPanel id="keys" activeTab={activeTab}>
           <div className="max-w-3xl">
             <ToolAgentKeysSection
               toolAgentId={agent.id}
+              serviceId={agent.serviceId}
               initialKeys={agent.service.apiKeys}
             />
           </div>

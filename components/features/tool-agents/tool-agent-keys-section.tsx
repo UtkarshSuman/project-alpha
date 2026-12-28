@@ -24,10 +24,11 @@ export type KeyItem = {
 
 type Props = {
   toolAgentId: string;
+  serviceId?: string;
   initialKeys: KeyItem[];
 };
 
-export function ToolAgentKeysSection({ toolAgentId, initialKeys }: Props) {
+export function ToolAgentKeysSection({ toolAgentId, serviceId, initialKeys }: Props) {
   const [keys, setKeys] = useState<KeyItem[]>(initialKeys);
   const [createOpen, setCreateOpen] = useState(false);
   const [keyName, setKeyName] = useState("");
@@ -151,6 +152,35 @@ export function ToolAgentKeysSection({ toolAgentId, initialKeys }: Props) {
               </Button>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* API Integration Snippet */}
+      {serviceId && (
+        <div className="mt-6 rounded-lg border border-line bg-surface p-4 space-y-2">
+          <div className="flex items-center justify-between">
+            <p className="text-xs font-medium text-text">Quick Start (cURL)</p>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="text-xs"
+              onClick={() => {
+                const origin = typeof window !== "undefined" ? window.location.origin : "https://uveriq.vercel.app";
+                const snippet = `curl -X POST "${origin}/api/chat/tool/${serviceId}" \\\n  -H "Authorization: Bearer YOUR_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"message":"Hello!"}'`;
+                navigator.clipboard.writeText(snippet);
+                toast.success("cURL snippet copied");
+              }}
+            >
+              <Copy size={12} className="mr-1" /> Copy
+            </Button>
+          </div>
+          <pre className="overflow-x-auto rounded-md bg-ink p-3 text-[11px] font-mono text-text/90">
+{`curl -X POST "/api/chat/tool/${serviceId}" \\
+  -H "Authorization: Bearer YOUR_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"message":"Hello!"}'`}
+          </pre>
         </div>
       )}
 

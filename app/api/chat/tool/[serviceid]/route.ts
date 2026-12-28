@@ -15,6 +15,7 @@ import { checkRateLimit, isOverMonthlyQuota } from "@/lib/auth/rate-limit";
 import { isOriginAllowed } from "@/lib/security/origin-check";
 import { generateToolChatCompletionStream } from "@/lib/ai/tool-chat";
 import { summarizeIncrement } from "@/lib/ai/summarize-conversation";
+import { requireOrg } from "@/lib/auth/session";
 import { nanoid } from "nanoid";
 
 type RouteParams = { params: Promise<{ serviceid: string }> };
@@ -36,37 +37,89 @@ export async function OPTIONS() {
 }
 
 export async function POST(req: Request, { params }: RouteParams) {
+  const start = Date.now();
   const { serviceid: serviceId } = await params;
 
   try {
     const authHeader = req.headers.get("authorization");
     const rawKey = authHeader?.replace("Bearer ", "") ?? null;
-    const apiKey = await validateApiKey(rawKey);
 
-    if (!apiKey || apiKey.serviceId !== serviceId) {
-      return NextResponse.json({ error: "Invalid or inactive API key" }, { status: 401, headers: corsHeaders() });
-    }
+    let apiKey: Awaited<ReturnType<typeof validateApiKey>> = null;
+    let toolAgent: any = null;
+    let service: {
+      id: string;
+      orgId: string;
+      plan: any;
+      messageQuota: number;
+      messagesUsedThisPeriod: number;
+    } | null = null;
+    let isPlaygroundSession = false;
 
-    const toolAgent = await prisma.toolAgent.findUnique({
-      where: { serviceId },
-      include: { tools: { where: { enabled: true } } },
-    });
-    if (!toolAgent) {
-      return NextResponse.json({ error: "Agent not configured" }, { status: 404, headers: corsHeaders() });
-    }
+    if (rawKey) {
+      // --- Path 1: API key auth (external/production traffic) ---
+      apiKey = await validateApiKey(rawKey);
+      if (!apiKey || apiKey.serviceId !== serviceId) {
+        return NextResponse.json(
+          { error: "Invalid or inactive API key" },
+          { status: 401, headers: corsHeaders() }
+        );
+      }
 
-    const requestOrigin = req.headers.get("origin");
-    if (!isOriginAllowed(toolAgent.allowedOrigins, requestOrigin)) {
-      return NextResponse.json({ error: "This domain is not authorized." }, { status: 403, headers: corsHeaders() });
-    }
+      toolAgent = await prisma.toolAgent.findUnique({
+        where: { serviceId },
+        include: { tools: { where: { enabled: true } } },
+      });
+      if (!toolAgent) {
+        return NextResponse.json(
+          { error: "Agent not configured" },
+          { status: 404, headers: corsHeaders() }
+        );
+      }
 
-    const service = apiKey.service;
-    const rateLimit = await checkRateLimit(apiKey.id, service.plan);
-    if (!rateLimit.allowed) {
-      return NextResponse.json({ error: "Rate limit exceeded." }, { status: 429, headers: corsHeaders() });
-    }
-    if (isOverMonthlyQuota(service.messagesUsedThisPeriod, service.messageQuota)) {
-      return NextResponse.json({ error: "Monthly quota exceeded." }, { status: 403, headers: corsHeaders() });
+      const requestOrigin = req.headers.get("origin");
+      if (!isOriginAllowed(toolAgent.allowedOrigins, requestOrigin)) {
+        return NextResponse.json(
+          { error: "This domain is not authorized." },
+          { status: 403, headers: corsHeaders() }
+        );
+      }
+
+      service = apiKey.service;
+      const rateLimit = await checkRateLimit(apiKey.id, service.plan);
+      if (!rateLimit.allowed) {
+        return NextResponse.json(
+          { error: "Rate limit exceeded." },
+          { status: 429, headers: corsHeaders() }
+        );
+      }
+      if (isOverMonthlyQuota(service.messagesUsedThisPeriod, service.messageQuota)) {
+        return NextResponse.json(
+          { error: "Monthly quota exceeded." },
+          { status: 403, headers: corsHeaders() }
+        );
+      }
+    } else {
+      // --- Path 2: Dashboard session auth (Playground owner testing) ---
+      try {
+        const { orgId } = await requireOrg();
+        toolAgent = await prisma.toolAgent.findUnique({
+          where: { serviceId },
+          include: { service: true, tools: { where: { enabled: true } } },
+        });
+        if (!toolAgent || toolAgent.service.orgId !== orgId) {
+          return NextResponse.json(
+            { error: "Unauthorized" },
+            { status: 401, headers: corsHeaders() }
+          );
+        }
+        service = toolAgent.service;
+        isPlaygroundSession = true;
+      } catch {
+        return NextResponse.json(
+          { error: "Unauthorized" },
+          { status: 401, headers: corsHeaders() }
+        );
+      }
     }
 
     const body = await req.json().catch(() => null);
@@ -101,7 +154,10 @@ export async function POST(req: Request, { params }: RouteParams) {
 
     let memorySummary = conversation.memorySummary;
     if (allMessages.length > SUMMARIZE_TRIGGER && unsummarizedOlder.length > 0) {
-      memorySummary = await summarizeIncrement(memorySummary, unsummarizedOlder.map((m) => ({ role: m.role, content: m.content })));
+      memorySummary = await summarizeIncrement(
+        memorySummary,
+        unsummarizedOlder.map((m) => ({ role: m.role, content: m.content }))
+      );
       const lastSummarized = unsummarizedOlder[unsummarizedOlder.length - 1];
       await prisma.agentConversation.update({
         where: { id: conversation.id },
@@ -115,18 +171,39 @@ export async function POST(req: Request, { params }: RouteParams) {
     const history = recentMessages.map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
 
     let fullReply = "";
-    const llmStream = generateToolChatCompletionStream(systemPrompt, history, message, toolAgent.tools);
+    const llmStream = generateToolChatCompletionStream(systemPrompt, history, message, toolAgent.tools, {
+      model: toolAgent.model,
+      temperature: toolAgent.temperature,
+      orgId: service!.orgId,
+    });
 
     const stream = new ReadableStream({
       async pull(controller) {
         const { value, done } = await llmStream.next();
         if (done) {
-          await prisma.$transaction([
+          const latencyMs = Date.now() - start;
+          const persistOps: any[] = [
             prisma.agentMessage.create({ data: { conversationId: conversation!.id, role: "user", content: message } }),
             prisma.agentMessage.create({ data: { conversationId: conversation!.id, role: "assistant", content: fullReply } }),
-            prisma.service.update({ where: { id: service.id }, data: { messagesUsedThisPeriod: { increment: 1 } } }),
-            prisma.organization.update({ where: { id: service.orgId }, data: { messagesUsedThisPeriod: { increment: 1 } } }),
-          ]);
+          ];
+
+          if (!isPlaygroundSession && apiKey && service) {
+            persistOps.push(
+              prisma.service.update({ where: { id: service.id }, data: { messagesUsedThisPeriod: { increment: 1 } } }),
+              prisma.organization.update({ where: { id: service.orgId }, data: { messagesUsedThisPeriod: { increment: 1 } } }),
+              prisma.usageLog.create({
+                data: {
+                  apiKeyId: apiKey.id,
+                  tokensIn: Math.ceil(message.length / 4),
+                  tokensOut: Math.ceil(fullReply.length / 4),
+                  latencyMs,
+                  statusCode: 200,
+                },
+              })
+            );
+          }
+
+          await prisma.$transaction(persistOps);
           controller.close();
           return;
         }
@@ -136,7 +213,12 @@ export async function POST(req: Request, { params }: RouteParams) {
     });
 
     return new Response(stream, {
-      headers: { ...corsHeaders(), "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Session-Id": sessionId },
+      headers: {
+        ...corsHeaders(),
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Session-Id": sessionId,
+      },
     });
   } catch (err) {
     console.error(err);
