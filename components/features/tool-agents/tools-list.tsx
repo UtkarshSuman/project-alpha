@@ -6,71 +6,71 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { Plus, Trash2, Globe, Code2, Database } from "lucide-react";
+import { Plus, Trash2, Globe, Code2, CloudSun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { toast } from "@/lib/hooks/use-toast";
 import { ToolDefinitionModal, type ToolItem } from "./tool-definition-modal";
 
-export type KnowledgeBaseOption = {
-  id: string;
-  name: string;
-  docCount: number;
-};
-
 type Props = {
   toolAgentId: string;
   initialTools: ToolItem[];
-  knowledgeBases?: KnowledgeBaseOption[];
 };
 
-export function ToolsList({ toolAgentId, initialTools, knowledgeBases = [] }: Props) {
+export function ToolsList({ toolAgentId, initialTools }: Props) {
   const [tools, setTools] = useState<ToolItem[]>(initialTools);
   const [modalOpen, setModalOpen] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [attachingKbId, setAttachingKbId] = useState<string | null>(null);
+  const [addingWeather, setAddingWeather] = useState(false);
 
-  const attachedKbUrls = new Set(tools.map((t) => t.url));
+  const hasWeatherTool = tools.some((t) => t.name === "get_weather");
 
-  async function handleAttachKnowledgeBase(kb: KnowledgeBaseOption) {
-    setAttachingKbId(kb.id);
-    const safeName = `rag_${kb.name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "") || "kb"}`.slice(0, 56);
+  async function handleAddWeatherTool() {
+    setAddingWeather(true);
     try {
       const res = await fetch(`/api/tool-agents/${toolAgentId}/tools`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: safeName,
-          description: `Search the "${kb.name}" RAG knowledge base documents for grounded facts, policies, FAQs, or reference details.`,
+          name: "get_weather",
+          description:
+            "Get real-time current weather (temperature, wind speed, weather code) for any city or location by passing its latitude and longitude coordinates.",
           method: "GET",
-          url: `internal://rag/${kb.id}`,
+          url: "https://api.open-meteo.com/v1/forecast",
           paramsSchema: {
             type: "object",
             properties: {
-              query: {
-                type: "string",
-                description: "The search question or topic to retrieve from the knowledge base",
+              latitude: {
+                type: "number",
+                description: "Latitude of the location (e.g. 28.6139 for New Delhi, 40.7128 for New York)",
+              },
+              longitude: {
+                type: "number",
+                description: "Longitude of the location (e.g. 77.2090 for New Delhi, -74.0060 for New York)",
+              },
+              current_weather: {
+                type: "boolean",
+                description: "Always set to true to get the current weather",
               },
             },
-            required: ["query"],
+            required: ["latitude", "longitude", "current_weather"],
           },
         }),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        toast.error(data.error ?? "Failed to attach knowledge base");
+        toast.error(data.error ?? "Failed to add weather tool");
         return;
       }
 
       setTools((prev) => [...prev, data.tool]);
-      toast.success(`Connected "${kb.name}" knowledge base (RAG)`);
+      toast.success("Weather tool (Open-Meteo) connected — no API key needed!");
     } catch {
-      toast.error("Network error attaching knowledge base");
+      toast.error("Network error adding weather tool");
     } finally {
-      setAttachingKbId(null);
+      setAddingWeather(false);
     }
   }
 
@@ -134,61 +134,21 @@ export function ToolsList({ toolAgentId, initialTools, knowledgeBases = [] }: Pr
           </p>
         </div>
 
-        <Button onClick={() => setModalOpen(true)}>
-          <Plus size={16} className="mr-1.5" /> Add Tool
-        </Button>
-      </div>
-
-      {/* RAG Knowledge Base Quick-Attach */}
-      <div className="mt-5 rounded-lg border border-line bg-surface p-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="flex items-center gap-1.5 text-sm font-medium text-text">
-              <Database size={14} className="text-accent-2" /> Knowledge Base (RAG)
-            </p>
-            <p className="mt-0.5 text-xs text-muted">
-              Connect a RAG chatbot&apos;s documents so this agent can combine document search with live API tools.
-            </p>
-          </div>
-          <Link
-            href="/chatbots"
-            className="text-xs font-medium text-accent hover:underline shrink-0"
-          >
-            Manage documents →
-          </Link>
+        <div className="flex items-center gap-2">
+          {!hasWeatherTool && (
+            <Button
+              type="button"
+              variant="secondary"
+              loading={addingWeather}
+              onClick={handleAddWeatherTool}
+            >
+              <CloudSun size={15} className="mr-1.5" /> Add Weather Tool
+            </Button>
+          )}
+          <Button onClick={() => setModalOpen(true)}>
+            <Plus size={16} className="mr-1.5" /> Add Tool
+          </Button>
         </div>
-
-        {knowledgeBases.length === 0 ? (
-          <p className="mt-3 text-xs text-muted">
-            No RAG knowledge bases yet.{" "}
-            <Link href="/chatbots?create=1" className="text-accent hover:underline">
-              Create a chatbot & upload documents
-            </Link>{" "}
-            to attach it here.
-          </p>
-        ) : (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {knowledgeBases.map((kb) => {
-              const attached = attachedKbUrls.has(`internal://rag/${kb.id}`);
-              return (
-                <Button
-                  key={kb.id}
-                  type="button"
-                  size="sm"
-                  variant={attached ? "ghost" : "secondary"}
-                  disabled={attached || attachingKbId === kb.id}
-                  loading={attachingKbId === kb.id}
-                  onClick={() => handleAttachKnowledgeBase(kb)}
-                  className="text-xs"
-                >
-                  <Database size={12} className="mr-1.5" />
-                  {kb.name} ({kb.docCount} doc{kb.docCount !== 1 ? "s" : ""})
-                  {attached ? " · Connected" : " · Connect"}
-                </Button>
-              );
-            })}
-          </div>
-        )}
       </div>
 
       {tools.length === 0 ? (

@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db/prisma";
 import { requireOrg } from "@/lib/auth/session";
+import { getToolAgentKnowledgeBaseId } from "@/lib/ai/tool-agent-kb";
 import { ToolAgentDetailClient } from "@/components/features/tool-agents/tool-agent-detail-client";
 
 export default async function ToolAgentDetailPage({
@@ -48,17 +49,27 @@ export default async function ToolAgentDetailPage({
     notFound();
   }
 
-  const [knowledgeBaseRows, totalConversations, totalMessages, recentConvRows, usageAgg] =
+  // Only load documents belonging EXCLUSIVELY to this Tool Agent's own isolated KB
+  const ownKbId = await getToolAgentKnowledgeBaseId(agent.id);
+
+  const [ownDocuments, totalConversations, totalMessages, recentConvRows, usageAgg] =
     await Promise.all([
-      prisma.chatbot.findMany({
-        where: { orgId },
-        orderBy: { createdAt: "desc" },
-        select: {
-          id: true,
-          name: true,
-          _count: { select: { documents: true } },
-        },
-      }),
+      ownKbId
+        ? prisma.document.findMany({
+            where: { chatbotId: ownKbId },
+            orderBy: { createdAt: "desc" },
+            select: {
+              id: true,
+              filename: true,
+              fileType: true,
+              charCount: true,
+              status: true,
+              errorMessage: true,
+              enabled: true,
+              createdAt: true,
+            },
+          })
+        : Promise.resolve([]),
       prisma.agentConversation.count({ where: { toolAgentId: agent.id } }),
       prisma.agentMessage.count({ where: { conversation: { toolAgentId: agent.id } } }),
       prisma.agentConversation.findMany({
@@ -82,12 +93,6 @@ export default async function ToolAgentDetailPage({
       }),
     ]);
 
-  const knowledgeBases = knowledgeBaseRows.map((kb) => ({
-    id: kb.id,
-    name: kb.name,
-    docCount: kb._count.documents,
-  }));
-
   const enabledTools = agent.tools.filter((t) => t.enabled);
   const analytics = {
     totalConversations,
@@ -100,7 +105,7 @@ export default async function ToolAgentDetailPage({
     messageQuota: agent.service.messageQuota,
     plan: agent.service.plan,
     activeToolsCount: enabledTools.length,
-    ragToolsCount: enabledTools.filter((t) => t.url.startsWith("internal://rag/")).length,
+    ragToolsCount: ownDocuments.filter((d) => d.enabled && d.status === "READY").length > 0 ? 1 : 0,
     recentConversations: recentConvRows.map((c) => ({
       id: c.id,
       sessionId: c.sessionId,
@@ -113,7 +118,7 @@ export default async function ToolAgentDetailPage({
   return (
     <ToolAgentDetailClient
       agent={agent as any}
-      knowledgeBases={knowledgeBases}
+      documents={ownDocuments.map((d) => ({ ...d, createdAt: d.createdAt.toISOString() }))}
       analytics={analytics}
     />
   );

@@ -10,7 +10,8 @@ import Link from "next/link";
 import { ArrowLeft, Zap, Cpu } from "lucide-react";
 import { Tabs, TabPanel, type TabItem } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { ToolsList, type KnowledgeBaseOption } from "./tools-list";
+import { ToolsList } from "./tools-list";
+import { ToolAgentDocuments, type ToolAgentDocumentItem } from "./tool-agent-documents";
 import { ToolAgentPlayground } from "./tool-agent-playground";
 import { ToolAgentKeysSection, type KeyItem } from "./tool-agent-keys-section";
 import { ToolAgentSettingsForm } from "./tool-agent-settings-form";
@@ -36,21 +37,22 @@ type AgentDetail = {
 
 type Props = {
   agent: AgentDetail;
-  knowledgeBases: KnowledgeBaseOption[];
+  documents: ToolAgentDocumentItem[];
   analytics: ToolAgentAnalyticsData;
 };
 
 const TABS: TabItem[] = [
-  { id: "tools", label: "Tools & RAG" },
+  { id: "tools", label: "Tools" },
+  { id: "documents", label: "Documents (RAG)" },
   { id: "playground", label: "Playground" },
   { id: "analytics", label: "Analytics" },
   { id: "keys", label: "API Keys" },
   { id: "settings", label: "Settings" },
 ];
 
-export function ToolAgentDetailClient({ agent, knowledgeBases, analytics }: Props) {
+export function ToolAgentDetailClient({ agent, documents, analytics }: Props) {
   const [activeTab, setActiveTab] = useState("tools");
-  const status = agent.tools.length > 0 ? "READY" : "DRAFT";
+  const status = agent.tools.length > 0 || documents.length > 0 ? "READY" : "DRAFT";
 
   return (
     <div className="space-y-6">
@@ -79,6 +81,8 @@ export function ToolAgentDetailClient({ agent, knowledgeBases, analytics }: Prop
                 <span>{agent.model}</span>
                 <span className="opacity-40">·</span>
                 <span>{agent.tools.length} tool{agent.tools.length !== 1 ? "s" : ""}</span>
+                <span className="opacity-40">·</span>
+                <span>{documents.length} doc{documents.length !== 1 ? "s" : ""}</span>
               </div>
             </div>
           </div>
@@ -91,11 +95,11 @@ export function ToolAgentDetailClient({ agent, knowledgeBases, analytics }: Prop
       {/* Tab Panels */}
       <div>
         <TabPanel id="tools" activeTab={activeTab}>
-          <ToolsList
-            toolAgentId={agent.id}
-            initialTools={agent.tools}
-            knowledgeBases={knowledgeBases}
-          />
+          <ToolsList toolAgentId={agent.id} initialTools={agent.tools} />
+        </TabPanel>
+
+        <TabPanel id="documents" activeTab={activeTab}>
+          <ToolAgentDocuments toolAgentId={agent.id} initialDocuments={documents} />
         </TabPanel>
 
         <TabPanel id="playground" activeTab={activeTab}>

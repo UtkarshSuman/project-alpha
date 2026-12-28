@@ -6,6 +6,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { requireOrg, UnauthorizedError } from "@/lib/auth/session";
+import { deleteToolAgentKnowledgeBase } from "@/lib/ai/tool-agent-kb";
 import { z } from "zod";
 
 type RouteParams = { params: Promise<{ toolagentid: string }> };
@@ -113,6 +114,9 @@ export async function DELETE(_req: Request, { params }: RouteParams) {
     if (!agent) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
+
+    // Delete isolated internal RAG knowledge base first (if present)
+    await deleteToolAgentKnowledgeBase(toolagentid);
 
     // Cascade deletion through Service
     await prisma.service.delete({ where: { id: agent.serviceId } });

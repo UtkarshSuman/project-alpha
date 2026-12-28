@@ -72,7 +72,9 @@ export async function checkServiceCreationLimit(orgId: string): Promise<ServiceL
     };
   }
 
-  const totalServices = await prisma.service.count({ where: { orgId } });
+  const totalServices = await prisma.service.count({
+    where: { orgId, status: { not: "INTERNAL" } },
+  });
   if (totalServices >= limit) {
     const planLabel = plan.charAt(0) + plan.slice(1).toLowerCase();
     return {
