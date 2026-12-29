@@ -34,8 +34,8 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "Access-Control-Allow-Origin", value: "*" },
           { key: "Access-Control-Allow-Methods", value: "GET, POST, OPTIONS" },
-          { key: "Access-Control-Allow-Headers", value: "Content-Type, Authorization" },
-          { key: "Access-Control-Expose-Headers", value: "X-Session-Id, X-Request-Email, X-Sources" },
+          { key: "Access-Control-Allow-Headers", value: "Content-Type, Authorization, X-Stream-Events" },
+          { key: "Access-Control-Expose-Headers", value: "X-Session-Id, X-Request-Email, X-Sources, X-Stream-Format" },
         ],
       },
     ];

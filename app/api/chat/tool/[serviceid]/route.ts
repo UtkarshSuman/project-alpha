@@ -13,7 +13,7 @@ import { prisma } from "@/lib/db/prisma";
 import { validateApiKey } from "@/lib/auth/api-key";
 import { checkRateLimit, isOverMonthlyQuota } from "@/lib/auth/rate-limit";
 import { isOriginAllowed } from "@/lib/security/origin-check";
-import { generateToolChatCompletionStream } from "@/lib/ai/tool-chat";
+import { generateToolChatCompletionStream, type ToolStatusEvent } from "@/lib/ai/tool-chat";
 import { summarizeIncrement } from "@/lib/ai/summarize-conversation";
 import { requireOrg } from "@/lib/auth/session";
 import { nanoid } from "nanoid";
@@ -27,8 +27,8 @@ function corsHeaders() {
   return {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    "Access-Control-Expose-Headers": "X-Session-Id",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Stream-Events",
+    "Access-Control-Expose-Headers": "X-Session-Id, X-Stream-Format",
   };
 }
 
@@ -170,27 +170,63 @@ export async function POST(req: Request, { params }: RouteParams) {
       : toolAgent.systemPrompt;
     const history = recentMessages.map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
 
+    const wantsEvents = req.headers.get("x-stream-events") === "1";
+    const encoder = new TextEncoder();
     let fullReply = "";
-    const llmStream = generateToolChatCompletionStream(systemPrompt, history, message, toolAgent.tools, {
-      model: toolAgent.model,
-      temperature: toolAgent.temperature,
-      orgId: service!.orgId,
-    });
 
     const stream = new ReadableStream({
-      async pull(controller) {
-        const { value, done } = await llmStream.next();
-        if (done) {
+      async start(controller) {
+        const emitEvent = (payload: Record<string, unknown>) => {
+          if (!wantsEvents) return;
+          controller.enqueue(encoder.encode(`${JSON.stringify(payload)}\n`));
+        };
+
+        try {
+          const llmStream = generateToolChatCompletionStream(
+            systemPrompt,
+            history,
+            message,
+            toolAgent.tools,
+            {
+              model: toolAgent.model,
+              temperature: toolAgent.temperature,
+              orgId: service!.orgId,
+              onStatus: (ev: ToolStatusEvent) => {
+                const { type: phase, ...rest } = ev;
+                emitEvent({ type: "status", phase, ...rest });
+              },
+            }
+          );
+
+          for await (const delta of llmStream) {
+            fullReply += delta;
+            if (wantsEvents) {
+              emitEvent({ type: "delta", text: delta });
+            } else {
+              controller.enqueue(encoder.encode(delta));
+            }
+          }
+
           const latencyMs = Date.now() - start;
           const persistOps: any[] = [
-            prisma.agentMessage.create({ data: { conversationId: conversation!.id, role: "user", content: message } }),
-            prisma.agentMessage.create({ data: { conversationId: conversation!.id, role: "assistant", content: fullReply } }),
+            prisma.agentMessage.create({
+              data: { conversationId: conversation!.id, role: "user", content: message },
+            }),
+            prisma.agentMessage.create({
+              data: { conversationId: conversation!.id, role: "assistant", content: fullReply },
+            }),
           ];
 
           if (!isPlaygroundSession && apiKey && service) {
             persistOps.push(
-              prisma.service.update({ where: { id: service.id }, data: { messagesUsedThisPeriod: { increment: 1 } } }),
-              prisma.organization.update({ where: { id: service.orgId }, data: { messagesUsedThisPeriod: { increment: 1 } } }),
+              prisma.service.update({
+                where: { id: service.id },
+                data: { messagesUsedThisPeriod: { increment: 1 } },
+              }),
+              prisma.organization.update({
+                where: { id: service.orgId },
+                data: { messagesUsedThisPeriod: { increment: 1 } },
+              }),
               prisma.usageLog.create({
                 data: {
                   apiKeyId: apiKey.id,
@@ -205,19 +241,27 @@ export async function POST(req: Request, { params }: RouteParams) {
 
           await prisma.$transaction(persistOps);
           controller.close();
-          return;
+        } catch (streamErr) {
+          console.error(streamErr);
+          if (wantsEvents) {
+            emitEvent({ type: "error", message: "Something went wrong while generating a response." });
+            controller.close();
+          } else {
+            controller.error(streamErr);
+          }
         }
-        fullReply += value;
-        controller.enqueue(new TextEncoder().encode(value));
       },
     });
 
     return new Response(stream, {
       headers: {
         ...corsHeaders(),
-        "Content-Type": "text/plain; charset=utf-8",
+        "Content-Type": wantsEvents
+          ? "application/x-ndjson; charset=utf-8"
+          : "text/plain; charset=utf-8",
         "Cache-Control": "no-store",
         "X-Session-Id": sessionId,
+        "X-Stream-Format": wantsEvents ? "ndjson" : "text",
       },
     });
   } catch (err) {

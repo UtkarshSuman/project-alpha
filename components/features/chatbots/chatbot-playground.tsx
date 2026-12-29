@@ -1,17 +1,29 @@
 // ============================================================================
-// FEATURE: RAG Chatbot Playground
-// Interactive test console to simulate customer conversations with vector retrieval.
-// Features: Real-time token streaming, citation badges, grounded RAG answering.
+// FEATURE: RAG Chatbot Playground (Modern UI + Claude-style Thinking Status)
+// Interactive test console with real-time token streaming, markdown rendering,
+// hover copy button, citation badges, and animated thinking/cogitating states.
 // ============================================================================
 
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { Send, RotateCcw, Bot, User, FileText, Sparkles, AlertCircle, ShieldCheck, CheckCircle2 } from "lucide-react";
+import {
+  Send,
+  RotateCcw,
+  Bot,
+  User,
+  FileText,
+  AlertCircle,
+  ShieldCheck,
+  CheckCircle2,
+  Copy,
+  Check,
+  Sparkles,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
 import { Badge } from "@/components/ui/badge";
+import { ThinkingStatus, CHATBOT_THINKING_VERBS } from "@/components/ui/thinking-status";
+import { formatChatMarkdown } from "@/components/ui/chat-markdown";
 import { cn } from "@/lib/utils";
 
 type SourceCitation = {
@@ -37,6 +49,12 @@ type Props = {
   restrictToContext: boolean;
 };
 
+const STARTER_PROMPTS = [
+  "Summarize the main topics in your documents",
+  "What key policies or rules should I know?",
+  "Give me a quick overview with bullet points",
+];
+
 export function ChatbotPlayground({
   chatbotId,
   chatbotName,
@@ -56,35 +74,50 @@ export function ChatbotPlayground({
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const [currentStatus, setCurrentStatus] = useState(initialStatus);
   const [sessionId, setSessionId] = useState<string | undefined>(undefined);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, loading]);
 
-  async function handleSend(e: React.FormEvent) {
-    e.preventDefault();
-    if (!input.trim() || loading) return;
+  function autoResize() {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+  }
 
-    const userText = input.trim();
+  function handleCopy(msg: Message) {
+    navigator.clipboard.writeText(msg.content);
+    setCopiedId(msg.id);
+    setTimeout(() => setCopiedId(null), 1600);
+  }
+
+  async function sendText(userText: string) {
+    if (!userText.trim() || loading) return;
+
+    const cleanText = userText.trim();
     const userMsg: Message = {
       id: Math.random().toString(36).substring(7),
       role: "user",
-      content: userText,
+      content: cleanText,
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
 
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
+    if (textareaRef.current) textareaRef.current.style.height = "auto";
     setLoading(true);
 
     try {
       const res = await fetch(`/api/chat/${chatbotId}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: userText, sessionId }),
+        body: JSON.stringify({ message: cleanText, sessionId }),
       });
 
       if (!res.ok) {
@@ -98,61 +131,74 @@ export function ChatbotPlayground({
             timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
           },
         ]);
-        setLoading(false);
         return;
       }
 
-      // Update session ID from headers
       const returnedSessionId = res.headers.get("X-Session-Id");
-      if (returnedSessionId) {
-        setSessionId(returnedSessionId);
-      }
+      if (returnedSessionId) setSessionId(returnedSessionId);
 
-      // Parse citations / sources from header
       let citations: SourceCitation[] = [];
       const sourcesRaw = res.headers.get("X-Sources");
       if (sourcesRaw) {
         try {
           citations = JSON.parse(decodeURIComponent(sourcesRaw));
         } catch {
-          // ignore parsing error
+          // ignore
         }
       }
 
-      // Status flipped to READY if we received 200
-      if (currentStatus !== "READY") {
-        setCurrentStatus("READY");
-      }
+      if (currentStatus !== "READY") setCurrentStatus("READY");
 
-      // Prepare assistant message in state for streaming
       const assistantId = Math.random().toString(36).substring(7);
-      const assistantMsg: Message = {
-        id: assistantId,
-        role: "assistant",
-        content: "",
-        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-        sources: citations,
-      };
+      const timestamp = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
-      setMessages((prev) => [...prev, assistantMsg]);
-      setLoading(false); // Once streaming begins, turn off initial thinking spinner
-
-      // Stream tokens
       if (res.body) {
         const reader = res.body.getReader();
         const decoder = new TextDecoder();
         let accumulated = "";
+        let messageAdded = false;
 
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
-          accumulated += decoder.decode(value, { stream: true });
-          setMessages((prev) =>
-            prev.map((m) => (m.id === assistantId ? { ...m, content: accumulated } : m))
-          );
+          const chunk = decoder.decode(value, { stream: true });
+          if (!chunk) continue;
+          accumulated += chunk;
+          if (!messageAdded) {
+            messageAdded = true;
+            setLoading(false);
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: assistantId,
+                role: "assistant",
+                content: accumulated,
+                timestamp,
+                sources: citations,
+              },
+            ]);
+          } else {
+            const snapshot = accumulated;
+            setMessages((prev) =>
+              prev.map((m) => (m.id === assistantId ? { ...m, content: snapshot } : m))
+            );
+          }
+        }
+
+        if (!messageAdded) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: assistantId,
+              role: "assistant",
+              content: accumulated || "I'm not sure how to respond to that.",
+              timestamp,
+              sources: citations,
+            },
+          ]);
         }
       }
-    } catch (err: any) {
+    } catch {
       setMessages((prev) => [
         ...prev,
         {
@@ -162,7 +208,20 @@ export function ChatbotPlayground({
           timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         },
       ]);
+    } finally {
       setLoading(false);
+    }
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    sendText(input);
+  }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendText(input);
     }
   }
 
@@ -178,29 +237,33 @@ export function ChatbotPlayground({
     setSessionId(undefined);
   }
 
+  const showStarters = messages.length <= 1 && !loading && documentCount > 0;
+
   return (
-    <div className="flex h-[640px] flex-col rounded-2xl border border-line bg-surface shadow-sm overflow-hidden">
-      {/* Playground Header */}
-      <div className="flex items-center justify-between border-b border-line px-5 py-3.5 bg-surface-hover/30">
-        <div className="flex items-center gap-3">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-ink ring-1 ring-line">
-            <Bot size={16} className="text-accent" />
+    <div className="flex h-[680px] flex-col rounded-2xl border border-line/80 bg-surface shadow-elevate-md overflow-hidden">
+      {/* ── Sleek Header ──────────────────────────────────── */}
+      <div className="flex items-center justify-between border-b border-line/70 px-5 py-3.5 bg-gradient-to-r from-surface via-surface to-surface-hover/40 backdrop-blur-sm">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent/20 to-accent-2/10 ring-1 ring-accent/30">
+            <Bot size={18} className="text-accent" />
+            <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-surface" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-text">{chatbotName}</span>
+              <span className="truncate text-sm font-semibold text-text">{chatbotName}</span>
               <Badge status={currentStatus} />
             </div>
-            <div className="flex items-center gap-2 text-[11px] text-muted mt-0.5 font-mono">
-              <span className="flex items-center gap-1">
-                <FileText size={11} className="text-accent-2" /> {documentCount} doc{documentCount !== 1 ? "s" : ""}
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-muted font-mono">
+              <span className="inline-flex items-center gap-1">
+                <FileText size={11} className="text-accent-2" />
+                {documentCount} doc{documentCount !== 1 ? "s" : ""}
               </span>
-              <span>&middot;</span>
-              <span>{model}</span>
+              <span className="opacity-40">&middot;</span>
+              <span className="truncate max-w-[160px]">{model}</span>
               {restrictToContext && (
                 <>
-                  <span>&middot;</span>
-                  <span className="flex items-center gap-1 text-accent">
+                  <span className="opacity-40">&middot;</span>
+                  <span className="inline-flex items-center gap-1 text-accent">
                     <ShieldCheck size={11} /> Grounded
                   </span>
                 </>
@@ -214,10 +277,10 @@ export function ChatbotPlayground({
           variant="ghost"
           size="sm"
           onClick={handleReset}
-          className="text-xs text-muted hover:text-text h-8 gap-1.5"
+          className="h-8 gap-1.5 rounded-full px-3 text-xs text-muted hover:text-text hover:bg-surface-hover"
         >
           <RotateCcw size={13} />
-          Reset Chat
+          New Chat
         </Button>
       </div>
 
@@ -230,98 +293,161 @@ export function ChatbotPlayground({
         </div>
       )}
 
-      {/* Message Stream */}
-      <div className="flex-1 overflow-y-auto p-5 space-y-4">
+      {/* ── Message Stream ────────────────────────────────── */}
+      <div className="flex-1 overflow-y-auto px-5 py-6 space-y-5 bg-gradient-to-b from-ink/30 via-transparent to-ink/20">
         {messages.map((m) => (
           <div
             key={m.id}
-            className={cn("flex gap-3 max-w-[85%]", m.role === "user" ? "ml-auto flex-row-reverse" : "mr-auto")}
+            className={cn(
+              "group flex gap-3",
+              m.role === "user" ? "ml-auto max-w-[82%] flex-row-reverse" : "mr-auto max-w-[88%]"
+            )}
           >
             <div
               className={cn(
-                "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs",
+                "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs shadow-sm",
                 m.role === "user"
-                  ? "bg-accent-2 text-ink font-bold"
+                  ? "bg-gradient-to-br from-accent to-accent/80 text-ink font-bold"
                   : "bg-surface-hover border border-line text-accent"
               )}
             >
-              {m.role === "user" ? <User size={14} /> : <Bot size={14} />}
+              {m.role === "user" ? <User size={14} /> : <Sparkles size={14} />}
             </div>
 
-            <div className="space-y-1">
+            <div className="min-w-0 space-y-1.5">
               <div
                 className={cn(
-                  "rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap",
+                  "rounded-2xl px-4 py-3 text-[13.5px] leading-relaxed shadow-sm",
                   m.role === "user"
-                    ? "bg-accent text-ink font-medium"
-                    : "bg-surface-hover/80 border border-line text-text"
+                    ? "bg-gradient-to-br from-accent to-accent/90 text-ink font-medium rounded-tr-md whitespace-pre-wrap"
+                    : "bg-surface border border-line/80 text-text rounded-tl-md"
                 )}
               >
-                {m.content}
+                {m.role === "assistant" ? (
+                  <div
+                    className="space-y-1 break-words"
+                    dangerouslySetInnerHTML={{ __html: formatChatMarkdown(m.content) }}
+                  />
+                ) : (
+                  m.content
+                )}
 
-                {/* Sources / Citations */}
+                {/* Grounded Citations */}
                 {m.sources && m.sources.length > 0 && (
                   <div className="mt-3 pt-2.5 border-t border-line/60">
-                    <p className="text-[11px] font-semibold text-muted mb-1.5 flex items-center gap-1">
-                      <FileText size={12} className="text-accent" />
-                      Grounded in uploaded documents:
+                    <p className="mb-1.5 flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-muted">
+                      <FileText size={11} className="text-accent" />
+                      Sources
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {m.sources.map((src, idx) => (
                         <span
                           key={idx}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-ink/50 border border-line text-[11px] font-mono text-muted"
+                          className="inline-flex items-center gap-1 rounded-full border border-line bg-ink/60 px-2.5 py-0.5 font-mono text-[10.5px] text-muted"
                         >
-                          <CheckCircle2 size={10} className="text-accent" />
-                          {src.filename}
-                          <span className="text-accent-2">({src.similarity}%)</span>
+                          <CheckCircle2 size={10} className="text-emerald-400" />
+                          <span className="truncate max-w-[180px]">{src.filename}</span>
+                          <span className="text-accent-2">{src.similarity}%</span>
                         </span>
                       ))}
                     </div>
                   </div>
                 )}
               </div>
-              <p
+
+              {/* Timestamp + Copy button */}
+              <div
                 className={cn(
-                  "text-[10px] text-muted px-1 font-mono",
-                  m.role === "user" ? "text-right" : "text-left"
+                  "flex items-center gap-2 px-1 text-[10px] font-mono text-muted/80",
+                  m.role === "user" ? "justify-end" : "justify-start"
                 )}
               >
-                {m.timestamp}
-              </p>
+                <span>{m.timestamp}</span>
+                {m.role === "assistant" && m.content && (
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(m)}
+                    className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 opacity-0 group-hover:opacity-100 hover:bg-surface-hover hover:text-text transition-all"
+                    title="Copy response"
+                  >
+                    {copiedId === m.id ? (
+                      <>
+                        <Check size={10} className="text-emerald-400" />
+                        <span className="text-emerald-400">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy size={10} />
+                        <span>Copy</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         ))}
 
+        {/* Quick starter prompts */}
+        {showStarters && (
+          <div className="pl-11 pt-1 flex flex-wrap gap-2">
+            {STARTER_PROMPTS.map((prompt) => (
+              <button
+                key={prompt}
+                type="button"
+                onClick={() => sendText(prompt)}
+                className="rounded-full border border-line bg-surface-hover/50 px-3.5 py-1.5 text-xs text-muted hover:border-accent/50 hover:bg-accent/5 hover:text-text transition-colors"
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Claude-style animated thinking / cogitating state */}
         {loading && (
-          <div className="flex gap-3 max-w-[80%] mr-auto items-center">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-hover border border-line text-accent">
-              <Bot size={14} />
+          <div className="flex items-start gap-3 max-w-[85%] mr-auto">
+            <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-surface-hover border border-line text-accent">
+              <Sparkles size={14} />
             </div>
-            <div className="flex items-center gap-2 rounded-2xl bg-surface-hover/80 border border-line px-4 py-2.5 text-xs text-muted">
-              <Spinner size="sm" />
-              <span>Retrieving relevant chunks & generating answer...</span>
-            </div>
+            <ThinkingStatus verbs={CHATBOT_THINKING_VERBS} />
           </div>
         )}
 
         <div ref={bottomRef} />
       </div>
 
-      {/* Input Bar */}
-      <form onSubmit={handleSend} className="border-t border-line p-3.5 bg-surface">
-        <div className="flex items-center gap-2.5">
-          <Input
+      {/* ── Elevated Composer ─────────────────────────────── */}
+      <form
+        onSubmit={handleSubmit}
+        className="border-t border-line/70 bg-surface px-4 pb-3 pt-3"
+      >
+        <div className="flex items-end gap-2 rounded-2xl border border-line bg-ink/60 px-3.5 py-2.5 focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/15 transition-all">
+          <textarea
+            ref={textareaRef}
+            rows={1}
             value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder={`Ask ${chatbotName} about your documents...`}
+            onChange={(e) => {
+              setInput(e.target.value);
+              autoResize();
+            }}
+            onKeyDown={handleKeyDown}
+            placeholder={`Ask ${chatbotName} about your documents…`}
             disabled={loading}
-            className="flex-1 bg-ink"
+            className="flex-1 resize-none bg-transparent text-sm text-text placeholder:text-muted/70 outline-none leading-relaxed max-h-32"
           />
-          <Button type="submit" disabled={!input.trim() || loading} loading={loading} className="shrink-0">
-            <Send size={15} />
-          </Button>
+          <button
+            type="submit"
+            disabled={!input.trim() || loading}
+            aria-label="Send message"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-ink shadow-sm transition-all hover:scale-105 active:scale-95 disabled:opacity-35 disabled:hover:scale-100"
+          >
+            <Send size={14} />
+          </button>
         </div>
+        <p className="mt-1.5 text-center text-[10.5px] text-muted/60">
+          Press <kbd className="rounded border border-line bg-surface-hover px-1 font-mono text-[9.5px]">Enter</kbd> to send &middot; <kbd className="rounded border border-line bg-surface-hover px-1 font-mono text-[9.5px]">Shift+Enter</kbd> for new line
+        </p>
       </form>
     </div>
   );

@@ -559,40 +559,51 @@
         margin-bottom: 3px;
       }
 
-      /* Bouncing typing indicator */
+      /* Claude-style shimmering thinking indicator */
       .typing-msg {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        padding: 10px 14px;
+        gap: 8px;
+        padding: 9px 14px;
+        border-radius: 999px !important;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
       }
 
-      .typing-dots {
-        display: flex;
-        align-items: center;
-        gap: 4px;
+      @keyframes uveriqShimmer {
+        0% { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
       }
 
-      .typing-dots span {
-        width: 6px;
-        height: 6px;
-        background: #94a3b8;
-        border-radius: 50%;
-        animation: typingBounce 1.4s infinite ease-in-out both;
+      @keyframes uveriqSparkle {
+        0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.85; }
+        50% { transform: scale(1.18) rotate(12deg); opacity: 1; }
       }
 
-      .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
-      .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+      .thinking-sparkle {
+        width: 14px;
+        height: 14px;
+        color: var(--accent);
+        flex-shrink: 0;
+        animation: uveriqSparkle 1.8s ease-in-out infinite;
+      }
 
-      @keyframes typingBounce {
-        0%, 80%, 100% {
-          transform: scale(0.6);
-          opacity: 0.4;
-        }
-        40% {
-          transform: scale(1.15);
-          opacity: 1;
-        }
+      .thinking-label {
+        font-size: 12.5px;
+        font-weight: 500;
+        background: linear-gradient(90deg, #64748b 0%, #0f172a 45%, var(--accent) 55%, #64748b 100%);
+        background-size: 200% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: uveriqShimmer 2.1s linear infinite;
+      }
+
+      .thinking-timer {
+        font-size: 11px;
+        color: #94a3b8;
+        font-variant-numeric: tabular-nums;
       }
 
       /* =================== SUGGESTED QUESTIONS =================== */
@@ -944,14 +955,41 @@
       return el;
     }
 
+    const THINKING_VERBS = [
+      "Thinking…",
+      "Cogitating…",
+      "Searching docs…",
+      "Analyzing context…",
+      "Reasoning…",
+      "Composing answer…",
+    ];
+
     function addTypingIndicator() {
       const el = document.createElement("div");
       el.className = "msg assistant typing-msg";
       el.innerHTML = `
-        <div class="typing-dots">
-          <span></span><span></span><span></span>
-        </div>
+        <svg class="thinking-sparkle" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2l2.09 6.26L20 10l-5.91 1.74L12 18l-2.09-6.26L4 10l5.91-1.74L12 2z"/>
+        </svg>
+        <span class="thinking-label">${THINKING_VERBS[0]}</span>
+        <span class="thinking-timer"></span>
       `;
+      const labelEl = el.querySelector(".thinking-label");
+      const timerEl = el.querySelector(".thinking-timer");
+      let i = 0;
+      let sec = 0;
+      const verbInterval = setInterval(() => {
+        i = (i + 1) % THINKING_VERBS.length;
+        labelEl.textContent = THINKING_VERBS[i];
+      }, 2100);
+      const secInterval = setInterval(() => {
+        sec++;
+        if (sec >= 2) timerEl.textContent = `${sec}s`;
+      }, 1000);
+      el._cleanup = () => {
+        clearInterval(verbInterval);
+        clearInterval(secInterval);
+      };
       messagesEl.appendChild(el);
       messagesEl.scrollTop = messagesEl.scrollHeight;
       return el;
@@ -1052,6 +1090,7 @@
           body: JSON.stringify({ message: text, sessionId, visitorIdentifier }),
         });
 
+        if (typingEl._cleanup) typingEl._cleanup();
         typingEl.remove();
 
         if (!res.ok) {
@@ -1078,6 +1117,7 @@
 
         if (requestEmail) addEmailCapture(text);
       } catch (err) {
+        if (typingEl._cleanup) typingEl._cleanup();
         typingEl.remove();
         addMessage("assistant", "Connection error. Please try again.");
       } finally {
