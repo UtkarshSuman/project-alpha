@@ -128,7 +128,7 @@ async function runToolRounds(
   tools: ToolDefinition[],
   model: string,
   temperature: number
-): Promise<{ messages: any[]; finalMessageReady: boolean }> {
+): Promise<{ messages: any[]; directContent: string | null }> {
   const toolSchemas = tools.map(toOpenAiTool);
 
   for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
@@ -136,6 +136,7 @@ async function runToolRounds(
       model,
       messages,
       tools: toolSchemas.length > 0 ? toolSchemas : undefined,
+      tool_choice: toolSchemas.length > 0 ? "auto" : undefined,
       temperature,
       max_tokens: 800,
     });
@@ -144,9 +145,10 @@ async function runToolRounds(
     const toolCalls = choice.message.tool_calls;
 
     if (!toolCalls || toolCalls.length === 0) {
-      // Model is ready to answer — don't consume this answer, the caller
-      // will re-request it via streaming for the actual response to the user.
-      return { messages, finalMessageReady: true };
+      // Reuse the model's already-generated answer directly instead of
+      // re-calling Groq without tools (which both wastes tokens and triggers
+      // Groq's "Tool choice is none, but model called a tool" 400 error).
+      return { messages, directContent: choice.message.content ?? null };
     }
 
     messages.push(choice.message);
@@ -168,7 +170,38 @@ async function runToolRounds(
     }
   }
 
-  return { messages, finalMessageReady: true }; // round cap hit — force a final answer attempt
+  return { messages, directContent: null }; // round cap hit — synthesize final answer
+}
+
+/**
+ * Collapses tool_calls / tool messages into plain text context so the final
+ * answer call cannot trigger Groq's "Tool choice is none, but model called a tool".
+ */
+function buildFinalSynthesisMessages(messages: any[]): any[] {
+  const toolOutputs: string[] = [];
+  const clean: any[] = [];
+
+  for (const m of messages) {
+    if (m.role === "tool") {
+      toolOutputs.push(String(m.content ?? "").slice(0, 6000));
+    } else if (m.role === "assistant" && m.tool_calls?.length) {
+      // Skip raw tool_calls entries so the model isn't primed to emit another call
+      continue;
+    } else {
+      clean.push(m);
+    }
+  }
+
+  if (toolOutputs.length > 0) {
+    clean.push({
+      role: "system",
+      content:
+        "You have reached the maximum number of tool calls. Do NOT call any tools or output tool JSON. Using ONLY the retrieved tool results below, provide a clear, helpful answer to the user's question:\n\n" +
+        toolOutputs.join("\n\n---\n\n"),
+    });
+  }
+
+  return clean;
 }
 
 export async function generateToolChatCompletion(
@@ -185,19 +218,28 @@ export async function generateToolChatCompletion(
     ...history,
     { role: "user", content: userMessage },
   ];
-  const { messages: finalMessages } = await runToolRounds(messages, tools, model, temperature);
+  const { messages: finalMessages, directContent } = await runToolRounds(
+    messages,
+    tools,
+    model,
+    temperature
+  );
+
+  if (directContent !== null) {
+    return directContent || "I'm not sure how to respond to that.";
+  }
 
   const completion = await groq.chat.completions.create({
     model,
-    messages: finalMessages,
+    messages: buildFinalSynthesisMessages(finalMessages),
     temperature,
     max_tokens: 800,
   });
   return completion.choices[0]?.message?.content ?? "I'm not sure how to respond to that.";
 }
 
-// FEATURE: Streaming variant — runs the same tool-resolution rounds
-// non-streamed, then streams only the final answer.
+// FEATURE: Streaming variant — reuses the completed answer when tool rounds
+// finish naturally, and flattens tool outputs when the round cap is hit.
 export async function* generateToolChatCompletionStream(
   systemPrompt: string,
   history: { role: "user" | "assistant"; content: string }[],
@@ -212,11 +254,21 @@ export async function* generateToolChatCompletionStream(
     ...history,
     { role: "user", content: userMessage },
   ];
-  const { messages: finalMessages } = await runToolRounds(messages, tools, model, temperature);
+  const { messages: finalMessages, directContent } = await runToolRounds(
+    messages,
+    tools,
+    model,
+    temperature
+  );
+
+  if (directContent !== null) {
+    if (directContent) yield directContent;
+    return;
+  }
 
   const stream = await groq.chat.completions.create({
     model,
-    messages: finalMessages,
+    messages: buildFinalSynthesisMessages(finalMessages),
     temperature,
     max_tokens: 800,
     stream: true,
