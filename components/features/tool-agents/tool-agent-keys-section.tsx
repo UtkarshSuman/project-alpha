@@ -12,6 +12,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/lib/hooks/use-toast";
+import { ToolAgentEmbedSnippet } from "./tool-agent-embed-snippet";
 
 export type KeyItem = {
   id: string;
@@ -155,32 +156,11 @@ export function ToolAgentKeysSection({ toolAgentId, serviceId, initialKeys }: Pr
         </div>
       )}
 
-      {/* API Integration Snippet */}
+      {/* API Integration Snippets (HTML / React / cURL) */}
       {serviceId && (
-        <div className="mt-6 rounded-lg border border-line bg-surface p-4 space-y-2">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-medium text-text">Quick Start (cURL)</p>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="text-xs"
-              onClick={() => {
-                const origin = typeof window !== "undefined" ? window.location.origin : "https://uveriq.vercel.app";
-                const snippet = `curl -X POST "${origin}/api/chat/tool/${serviceId}" \\\n  -H "Authorization: Bearer YOUR_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"message":"Hello!"}'`;
-                navigator.clipboard.writeText(snippet);
-                toast.success("cURL snippet copied");
-              }}
-            >
-              <Copy size={12} className="mr-1" /> Copy
-            </Button>
-          </div>
-          <pre className="overflow-x-auto rounded-md bg-ink p-3 text-[11px] font-mono text-text/90">
-{`curl -X POST "/api/chat/tool/${serviceId}" \\
-  -H "Authorization: Bearer YOUR_API_KEY" \\
-  -H "Content-Type: application/json" \\
-  -d '{"message":"Hello!"}'`}
-          </pre>
+        <div className="mt-6 space-y-2">
+          <h3 className="text-sm font-medium text-text">Install & Integrate</h3>
+          <ToolAgentEmbedSnippet serviceId={serviceId} />
         </div>
       )}
 
@@ -191,12 +171,12 @@ export function ToolAgentKeysSection({ toolAgentId, serviceId, initialKeys }: Pr
           setCreateOpen(false);
           setNewRawKey(null);
         }}
-        title={newRawKey ? "Save your API Key" : "Create new API Key"}
+        title={newRawKey ? "Install your tool agent" : "Create new API Key"}
       >
         {newRawKey ? (
           <div className="space-y-4">
-            <p className="text-xs text-warning">
-              Please copy your API key now. For your security, this key will never be shown again.
+            <p className="text-xs text-red-400">
+              This key won&apos;t be shown again — copy your key or the snippet below now.
             </p>
 
             <div>
@@ -213,9 +193,15 @@ export function ToolAgentKeysSection({ toolAgentId, serviceId, initialKeys }: Pr
               </div>
             </div>
 
+            {serviceId && (
+              <ToolAgentEmbedSnippet serviceId={serviceId} apiKey={newRawKey} />
+            )}
+
             <div className="flex justify-end pt-2">
               <Button
                 type="button"
+                variant="secondary"
+                className="w-full"
                 onClick={() => {
                   setCreateOpen(false);
                   setNewRawKey(null);

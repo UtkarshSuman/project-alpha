@@ -22,6 +22,13 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/tool-widget.js",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Cache-Control", value: "no-store" },
+        ],
+      },
+      {
         // Covers both POST /api/chat/:id  AND  GET /api/chat/:id/config
         source: "/api/chat/:path*",
         headers: [
