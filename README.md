@@ -85,3 +85,39 @@ node evals/run-eval.mjs --mode=live --provider=gemini
 # Custom abstention threshold
 node evals/run-eval.mjs --abstain-threshold=0.12
 ```
+
+---
+
+## Platform Admin Console (`/admin`)
+
+The platform admin console is **hidden from all user-facing navigation** (no sidebar or UI indicators). Access it directly by visiting `/admin`:
+- Unauthenticated visitors are redirected to `/login` by the dashboard layout.
+- Authenticated non-admin users receive a standard `404` (`notFound()`) with zero admin details or setup hints exposed.
+
+### How to Authorize the Admin Account
+No Prisma schema changes are required:
+1. Manually insert your admin row (`email`, `name`, bcrypt `passwordHash`) into the `User` table in PostgreSQL.
+2. Add **`ADMIN_EMAILS=your-admin@email.com`** to `.env.local` (comma-separated for multiple admins), **or** leave `ADMIN_EMAILS` unset and set `Membership.role = "ADMIN"` for that user.
+3. Log in normally at `/login`, then navigate directly to `/admin`.
+
+### Features Included
+- **Auth Guard:** [`lib/auth/platform-admin.ts`](lib/auth/platform-admin.ts) (`getPlatformAdminContext` / `requirePlatformAdmin`) protects `/admin` and every `/api/admin/*` route.
+- **Website Chatbot Controls & Document Ingestion:**
+  - Dedicated internal RAG chatbot (`memoryType: "site_guide"`, `Service.status: "INTERNAL"`) managed by [`lib/ai/site-chatbot.ts`](lib/ai/site-chatbot.ts).
+  - Edit display name, system prompt (guardrails), welcome message, `restrictToContext`, `leadCaptureEnabled`, and live `READY` / `DRAFT` status via [`app/api/admin/site-bot/route.ts`](app/api/admin/site-bot/route.ts).
+  - Upload and ingest **PDF, TXT, CSV, TSV, MD, JSON** files using `uploadToStorage` + `processDocument`, toggle enabled/disabled, or delete via [`app/api/admin/site-bot/documents/route.ts`](app/api/admin/site-bot/documents/route.ts) and [`app/api/admin/site-bot/documents/[documentid]/route.ts`](app/api/admin/site-bot/documents/[documentid]/route.ts).
+  - Wired to the website mascot widget through public [`app/api/site-chat/route.ts`](app/api/site-chat/route.ts) and [`components/mascot/mascot-chat-panel.tsx`](components/mascot/mascot-chat-panel.tsx), with graceful fallback to built-in FAQs when paused or offline.
+- **Live Pipeline & Retrieval Engine Indicators** ([`app/api/admin/status/route.ts`](app/api/admin/status/route.ts)):
+  - Database & `pgvector` connectivity + latency
+  - Active 384-dim embeddings provider (`gemini` / `openai` / `huggingface` / `fast`)
+  - File-type-aware chunking engine (`chunkDocumentByType`)
+  - Hybrid Vector + Lexical RRF retrieval (`k=60`, `cand=15`, `top=5`)
+  - 3-tier LLM fallback chain (`Groq 120B` → `Groq 20B` → `Gemini 2.5 Flash`) key readiness
+  - Ingestion pipeline mode (Inngest async vs. direct sync)
+  - Upstash Redis rate limiter (sliding window vs. fail-open)
+  - Website chatbot status (active docs & indexed chunks)
+- **Retrieval Eval Runner & Live Insights** ([`app/api/admin/evals/run/route.ts`](app/api/admin/evals/run/route.ts), [`components/features/admin/admin-console.tsx`](components/features/admin/admin-console.tsx)):
+  - Separate **Run Offline Retrieval Eval** and **Run Online Retrieval Eval** buttons (explicitly labeled **Retrieval Only**).
+  - Displays Evidence `R@1`/`R@3`/`R@5`, `Doc R@5`, `MRR`, `Context Groundedness`, A/B delta vs. naive fixed-size chunking, live LLM-as-a-judge faithfulness (online mode), per-category breakdown table, and missed questions.
+- **Planned Eval Suites Roadmap** (shown on `/admin`):
+  - Tool-Calling Eval, MCP Integration Eval, Live LLM Faithfulness Eval, Lead Qualification Eval, Fallback & Latency Resilience Eval, and Prompt-Injection & SSRF Security Eval.

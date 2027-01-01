@@ -79,7 +79,7 @@ export function MascotChatPanel({ onClose }: Props) {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [chatMessages, isTyping]);
 
-  const sendMessage = useCallback(() => {
+  const sendMessage = useCallback(async () => {
     const trimmed = input.trim();
     if (!trimmed) return;
     setInput("");
@@ -87,18 +87,39 @@ export function MascotChatPanel({ onClose }: Props) {
     addChatMessage({ role: "user", content: trimmed });
     setIsTyping(true);
 
-    // Simulate typing delay
-    setTimeout(() => {
-      const answer = findAnswer(trimmed);
-      addChatMessage({
-        role: "assistant",
-        content:
-          answer ??
-          "I don't have a specific answer for that yet. Try asking about creating chatbots, uploading documents, API keys, or embedding the widget.",
+    try {
+      const res = await fetch("/api/site-chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: trimmed,
+          history: chatMessages.slice(-6).map((m) => ({
+            role: m.role,
+            content: m.content,
+          })),
+        }),
       });
-      setIsTyping(false);
-    }, 600 + Math.random() * 400);
-  }, [input, addChatMessage]);
+      if (res.ok) {
+        const data = await res.json();
+        if (!data.fallback && typeof data.reply === "string" && data.reply.trim()) {
+          addChatMessage({ role: "assistant", content: data.reply });
+          setIsTyping(false);
+          return;
+        }
+      }
+    } catch {
+      // Fall through to local FAQ matcher
+    }
+
+    const answer = findAnswer(trimmed);
+    addChatMessage({
+      role: "assistant",
+      content:
+        answer ??
+        "I don't have a specific answer for that yet. Try asking about creating chatbots, uploading documents, API keys, or embedding the widget.",
+    });
+    setIsTyping(false);
+  }, [input, chatMessages, addChatMessage]);
 
   const onKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
