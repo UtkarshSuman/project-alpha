@@ -123,7 +123,7 @@ export function ToolAgentDocuments({ toolAgentId, initialDocuments }: Props) {
             <span className="text-sm font-normal text-muted">({documents.length})</span>
           </h2>
           <p className="mt-0.5 text-xs text-muted">
-            Private RAG knowledge base for this Tool Agent only. Uploading a PDF or TXT automatically enables{" "}
+            Private RAG knowledge base for this Tool Agent only. Uploading a PDF, TXT, CSV, TSV, MD, or JSON file automatically enables{" "}
             <code className="font-mono text-text">search_knowledge_base</code>.
           </p>
         </div>
@@ -132,7 +132,7 @@ export function ToolAgentDocuments({ toolAgentId, initialDocuments }: Props) {
           <input
             ref={fileInputRef}
             type="file"
-            accept=".pdf,.txt,application/pdf,text/plain"
+            accept=".pdf,.txt,.csv,.tsv,.md,.markdown,.json,application/pdf,text/plain,text/csv,text/tab-separated-values,text/markdown,application/json"
             onChange={handleFileChange}
             className="hidden"
           />
@@ -142,7 +142,7 @@ export function ToolAgentDocuments({ toolAgentId, initialDocuments }: Props) {
             onClick={() => fileInputRef.current?.click()}
           >
             <Upload size={15} className="mr-1.5" />
-            {uploading ? "Uploading & indexing..." : "Upload PDF / TXT"}
+            {uploading ? "Uploading & indexing..." : "Upload Document"}
           </Button>
         </div>
       </div>
@@ -152,7 +152,7 @@ export function ToolAgentDocuments({ toolAgentId, initialDocuments }: Props) {
           <EmptyState
             icon={<Database size={20} />}
             heading="No documents uploaded to this agent"
-            description="Upload PDF or TXT files here. These documents are completely isolated to this Tool Agent and never appear in other chatbots."
+            description="Upload PDF, TXT, CSV, TSV, MD, or JSON files here. These documents are completely isolated to this Tool Agent and never appear in other chatbots."
             action={
               <Button
                 type="button"

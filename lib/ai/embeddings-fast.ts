@@ -41,6 +41,31 @@ function murmur3_32(str: string, seed = 0): number {
   return h >>> 0;
 }
 
+const STOPWORDS = new Set([
+  "the", "and", "for", "with", "that", "this", "from", "are", "was", "were",
+  "have", "has", "had", "not", "but", "what", "when", "where", "which", "who",
+  "how", "why", "can", "does", "into", "over", "after", "before", "under",
+  "only", "each", "both", "more", "than", "then", "also", "been", "being",
+  "they", "them", "their", "its", "your", "our", "all", "any", "per", "via",
+  "is", "it", "in", "on", "of", "to", "at", "by", "as", "an", "or", "be",
+  "do", "if", "no", "so", "up", "my", "we", "me", "us", "you", "will", "would",
+  "should", "could", "there", "about", "using", "used", "use", "get", "set",
+]);
+
+function tokenizeForEmbedding(text: string): string[] {
+  const expanded = text
+    // Split camelCase / PascalCase boundaries: maxFileSizeMb -> max File Size Mb
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    // Split snake_case, kebab-case, slashes, dots, colons into spaces
+    .replace(/[^a-zA-Z0-9\s]/g, " ")
+    .toLowerCase();
+
+  return expanded
+    .split(/\s+/)
+    .filter((w) => w.length > 1 && !STOPWORDS.has(w));
+}
+
 export function generateTextVector(text: string, dimensions = 384): number[] {
   const vec = new Float64Array(dimensions);
   if (!text || !text.trim()) {
@@ -48,12 +73,7 @@ export function generateTextVector(text: string, dimensions = 384): number[] {
     return Array.from(vec);
   }
 
-  // Tokenize words + lowercase
-  const words = text
-    .toLowerCase()
-    .replace(/[^a-z0-9_\s]/g, " ")
-    .split(/\s+/)
-    .filter((w) => w.length > 1);
+  const words = tokenizeForEmbedding(text);
 
   if (words.length === 0) {
     vec[0] = 1;

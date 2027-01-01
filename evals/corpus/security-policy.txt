@@ -1,0 +1,23 @@
+Uveriq Security and Reliability Policy
+
+API Key Authentication
+Customer API keys are never stored in plaintext in the database. Each key is hashed with SHA-256 and stored in the keyHash column with a short keyPrefix for UI identification. Revoked keys have isActive set to false and are immediately rejected with HTTP 401.
+
+SSRF Protection for Outbound Tool Calls
+Every outbound HTTP request made by a custom REST tool or remote MCP server passes through assertUrlIsSafe at call time, not only when the tool is saved. This prevents DNS rebinding attacks where a domain initially resolves to a public IP and is later repointed to an internal address.
+The guard rejects non-http/https protocols, hostnames localhost and 0.0.0.0, and resolved IPv4 ranges 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, and link-local 169.254.0.0/16 (used by cloud metadata services). IPv6 loopback (::1), unique local (fc/fd prefixes), and link-local (fe80 prefix) addresses are also blocked.
+
+Outbound Tool Limits
+Custom HTTP tool calls enforce an 8000ms AbortController timeout and cap the response body returned to the LLM at 100000 bytes (100KB). Remote MCP tool calls enforce a 10000ms timeout and a 100000 byte response cap.
+
+Origin Allowlisting
+Production chat endpoints validate the browser Origin header against the service's allowedOrigins setting. If an origin is not authorized, the API returns HTTP 403 with the message "This domain is not authorized."
+
+Rate Limiting Behavior
+Per-key rate limiting uses Upstash Redis sliding windows tiered by service plan. To preserve uptime when Redis is temporarily unreachable, the rate limiter fails open and logs a warning instead of crashing live visitor chat traffic.
+
+Billing and Quota Integrity
+Subscription upgrades and renewals are processed via Razorpay webhooks verified using HMAC-SHA256 signature validation. When a plan changes, Organization and all associated Service quota records are synced atomically inside a database update.
+
+Data Isolation
+Every organization is scoped via Membership checks on all dashboard API routes. Tool Agent RAG documents are stored under an internal hidden Chatbot record with memoryType "tool_agent_kb" and Service status "INTERNAL", ensuring they never leak into standard customer RAG chatbots.

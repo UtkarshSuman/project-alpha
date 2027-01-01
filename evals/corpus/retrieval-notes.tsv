@@ -1,0 +1,7 @@
+file_type	strategy_name	max_chunk_chars	overlap_chars	special_preservation
+csv	table_rows	900	0	Repeats [Table: filename] and Columns header in every chunk (max 12 rows)
+tsv	table_rows	900	0	Repeats [Table: filename] and Columns header in every chunk (max 12 rows)
+md	markdown_sections	1000	150	Preserves heading breadcrumb hierarchy and respects fenced code blocks
+json	json_records	900	0	Groups array records or chunks object keys with [Key: ...] prefixes
+pdf	pdf_pages	1100	180	Extracts pages separately with [Page N] tags and inline table detection
+txt	recursive_text	900	150	Detects inline pipe/tab tables then splits paragraph to newline to sentence to word

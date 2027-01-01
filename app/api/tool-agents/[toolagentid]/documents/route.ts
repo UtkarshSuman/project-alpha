@@ -16,10 +16,33 @@ import {
 import { nanoid } from "nanoid";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
-const ALLOWED_TYPES: Record<string, string> = {
+const ALLOWED_MIME_TYPES: Record<string, string> = {
   "application/pdf": "pdf",
   "text/plain": "txt",
+  "text/csv": "csv",
+  "application/csv": "csv",
+  "text/tab-separated-values": "tsv",
+  "text/markdown": "md",
+  "text/x-markdown": "md",
+  "application/json": "json",
 };
+const ALLOWED_EXTENSIONS: Record<string, string> = {
+  pdf: "pdf",
+  txt: "txt",
+  csv: "csv",
+  tsv: "tsv",
+  md: "md",
+  markdown: "md",
+  json: "json",
+};
+
+function detectFileType(file: File): string | null {
+  if (file.type && ALLOWED_MIME_TYPES[file.type]) {
+    return ALLOWED_MIME_TYPES[file.type];
+  }
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  return ALLOWED_EXTENSIONS[ext] ?? null;
+}
 
 type RouteParams = { params: Promise<{ toolagentid: string }> };
 
@@ -74,9 +97,12 @@ export async function POST(req: Request, { params }: RouteParams) {
       return NextResponse.json({ error: "File exceeds 10MB limit" }, { status: 400 });
     }
 
-    const fileType = ALLOWED_TYPES[file.type];
+    const fileType = detectFileType(file);
     if (!fileType) {
-      return NextResponse.json({ error: "Only PDF and TXT files are supported" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Supported file types: PDF, TXT, CSV, TSV, MD, JSON" },
+        { status: 400 }
+      );
     }
 
     // Ensure this Tool Agent has its OWN isolated knowledge base & RAG tool

@@ -1,0 +1,22 @@
+Uveriq Onboarding and Operations FAQ
+
+How do I test a chatbot before embedding it on my website?
+Use the built-in Playground tab inside the chatbot or tool agent dashboard. The Playground authenticates using your active dashboard session, so you can validate prompts, RAG answers, and tool calls immediately without generating or exposing an API key.
+
+How do I connect my own remote MCP server to a Tool Agent?
+Open your Tool Agent dashboard, switch to the Tools tab, and click Add MCP Server. Provide the Streamable HTTP endpoint URL and any optional Bearer authentication headers. Uveriq initializes a JSON-RPC 2.0 session (protocol version 2024-11-05), discovers available remote tools, and stores each tool URL encoded with a #mcp_tool=<toolName> fragment.
+
+What happens when a conversation grows very long?
+When a Tool Agent session exceeds 20 messages (SUMMARIZE_TRIGGER = 20), older turns outside the 10-message sliding window (HISTORY_LIMIT = 10) are compressed using incremental summarization. The system folds only unsummarized messages newer than summarizedUpTo into the existing memorySummary capped at 300 tokens, keeping compression cost bounded as conversations grow.
+
+What if pgvector returns no matching chunks for a question?
+Uveriq uses a two-stage retrieval strategy in lib/ai/retrieve.ts. First, it runs pgvector cosine distance search (<=>) returning the top 5 chunks above a 0.02 similarity threshold. If vector search throws an error or returns zero matches, it falls back to lexical keyword matching across up to 50 ready chunks, scoring keyword hits between 0.4 and 0.9.
+
+How are documents disabled without deleting them?
+Each document row has an enabled boolean flag. Toggling a document off excludes it from both vector and lexical retrieval immediately without deleting its stored chunks or embeddings.
+
+How do I embed a Tool Agent in a React or HTML app?
+Generate an API key from the Tool Agent's Keys tab. The modal provides ready-to-copy HTML script snippet, React component snippet, and cURL test commands. The embeddable public/tool-widget.js fetches branding settings from /api/chat/tool/{serviceId}/config and renders a floating launcher bubble.
+
+What happens if a chatbot encounters a question it cannot answer?
+When restrictToContext is enabled and retrieved chunks do not contain the answer, the chatbot declines politely and marks the assistant message with wasAnswered set to false. If leadCaptureEnabled is also turned on, the widget prompts the visitor for their email address and saves the email alongside leadQuestion for follow-up in the Analytics tab.

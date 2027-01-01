@@ -1,0 +1,542 @@
+[
+  {
+    "id": "q01",
+    "category": "factual",
+    "question": "What three memory modes do Uveriq RAG chatbots support?",
+    "expectedDoc": "product-guide.md",
+    "expectedSubstrings": ["simple", "short_term", "long_term"],
+    "referenceAnswer": "RAG chatbots support simple, short_term, and long_term memory modes.",
+    "answerable": true
+  },
+  {
+    "id": "q02",
+    "category": "factual",
+    "question": "Where are per-visitor semantic facts stored for long-term memory chatbots?",
+    "expectedDoc": "product-guide.md",
+    "expectedSubstrings": ["UserMemory"],
+    "referenceAnswer": "Long-term per-visitor semantic facts are stored in UserMemory.",
+    "answerable": true
+  },
+  {
+    "id": "q03",
+    "category": "factual",
+    "question": "What is the maximum number of tool-calling rounds per user message in Tool Agents?",
+    "expectedDoc": "product-guide.md",
+    "expectedSubstrings": ["MAX_TOOL_ROUNDS = 3"],
+    "referenceAnswer": "Tool Agents are capped at 3 tool rounds per user message (MAX_TOOL_ROUNDS = 3).",
+    "answerable": true
+  },
+  {
+    "id": "q04",
+    "category": "factual",
+    "question": "What numeric score range does a Lead Automation Agent assign to each lead?",
+    "expectedDoc": "product-guide.md",
+    "expectedSubstrings": ["numeric score between `0` and `1`", "aiReasoning"],
+    "referenceAnswer": "Each lead receives a numeric score between 0 and 1 along with an aiReasoning explanation.",
+    "answerable": true
+  },
+  {
+    "id": "q05",
+    "category": "factual",
+    "question": "Which option does unpdf use to preserve PDF page numbers during ingestion?",
+    "expectedDoc": "product-guide.md",
+    "expectedSubstrings": ["mergePages: false"],
+    "referenceAnswer": "unpdf extracts pages separately using mergePages: false.",
+    "answerable": true
+  },
+  {
+    "id": "q06",
+    "category": "factual",
+    "question": "How many vector dimensions do all Uveriq embedding providers output?",
+    "expectedDoc": "product-guide.md",
+    "expectedSubstrings": ["384-dimensional"],
+    "referenceAnswer": "All embedding providers output 384-dimensional vectors.",
+    "answerable": true
+  },
+  {
+    "id": "q07",
+    "category": "factual",
+    "question": "How does Inngest handle exhausted retries during document ingestion?",
+    "expectedDoc": "product-guide.md",
+    "expectedSubstrings": ["onFailure", "FAILED", "DRAFT"],
+    "referenceAnswer": "After retries: 2 are exhausted, onFailure marks the document FAILED and reverts an empty chatbot from INGESTING back to DRAFT.",
+    "answerable": true
+  },
+  {
+    "id": "q08",
+    "category": "factual",
+    "question": "What is the 3-tier LLM fallback order when Groq hits 429 rate limits?",
+    "expectedDoc": "product-guide.md",
+    "expectedSubstrings": ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "gemini-2.5-flash"],
+    "referenceAnswer": "Uveriq falls back from openai/gpt-oss-120b to openai/gpt-oss-20b and then gemini-2.5-flash.",
+    "answerable": true
+  },
+  {
+    "id": "q09",
+    "category": "factual",
+    "question": "What default temperature and max_tokens are used for primary Groq chat inference?",
+    "expectedDoc": "product-guide.md",
+    "expectedSubstrings": ["temperature `0.3`", "max_tokens: 800"],
+    "referenceAnswer": "Primary chat inference uses temperature 0.3 and max_tokens: 800.",
+    "answerable": true
+  },
+  {
+    "id": "q10",
+    "category": "factual",
+    "question": "How is grounded accuracy calculated on the chatbot analytics dashboard?",
+    "expectedDoc": "product-guide.md",
+    "expectedSubstrings": ["100 - unansweredRate", "wasAnswered: false"],
+    "referenceAnswer": "Grounded accuracy is computed as 100 - unansweredRate using assistant replies flagged wasAnswered: false.",
+    "answerable": true
+  },
+  {
+    "id": "q11",
+    "category": "factual",
+    "question": "Which widget file is used to embed a Tool Agent on external sites?",
+    "expectedDoc": "product-guide.md",
+    "expectedSubstrings": ["public/tool-widget.js", "X-Stream-Events: 1"],
+    "referenceAnswer": "public/tool-widget.js is used for Tool Agents and supports NDJSON status events via X-Stream-Events: 1.",
+    "answerable": true
+  },
+  {
+    "id": "q12",
+    "category": "tabular",
+    "question": "What is the monthly price and message quota of the PRO plan?",
+    "expectedDoc": "pricing-plans.csv",
+    "expectedSubstrings": ["PRO", "49", "10000"],
+    "referenceAnswer": "The PRO plan costs $49/month with a 10,000 monthly message quota.",
+    "answerable": true
+  },
+  {
+    "id": "q13",
+    "category": "tabular",
+    "question": "How many chatbots and documents per bot are allowed on the FREE plan?",
+    "expectedDoc": "pricing-plans.csv",
+    "expectedSubstrings": ["FREE", "100", "3"],
+    "referenceAnswer": "The FREE plan allows 1 chatbot and 3 documents per bot with 100 monthly messages.",
+    "answerable": true
+  },
+  {
+    "id": "q14",
+    "category": "tabular",
+    "question": "What is the rate limit in requests per minute for the SCALE plan?",
+    "expectedDoc": "pricing-plans.csv",
+    "expectedSubstrings": ["SCALE", "180"],
+    "referenceAnswer": "The SCALE plan has a rate limit of 180 requests per minute.",
+    "answerable": true
+  },
+  {
+    "id": "q15",
+    "category": "tabular",
+    "question": "Which support tier is included with the ENTERPRISE plan?",
+    "expectedDoc": "pricing-plans.csv",
+    "expectedSubstrings": ["ENTERPRISE", "sla_24x7"],
+    "referenceAnswer": "The ENTERPRISE plan includes sla_24x7 support.",
+    "answerable": true
+  },
+  {
+    "id": "q16",
+    "category": "tabular",
+    "question": "Does the STARTER plan support custom origins and lead capture?",
+    "expectedDoc": "pricing-plans.csv",
+    "expectedSubstrings": ["STARTER", "19", "2000"],
+    "referenceAnswer": "Yes, the STARTER plan ($19/month, 2,000 messages) enables both custom_origins and lead_capture.",
+    "answerable": true
+  },
+  {
+    "id": "q17",
+    "category": "tabular",
+    "question": "Which chunking strategy and max chunk chars are used for PDF files?",
+    "expectedDoc": "retrieval-notes.tsv",
+    "expectedSubstrings": ["pdf_pages", "1100", "180"],
+    "referenceAnswer": "PDF files use pdf_pages with max_chunk_chars 1100 and overlap_chars 180.",
+    "answerable": true
+  },
+  {
+    "id": "q18",
+    "category": "tabular",
+    "question": "What chunking strategy is used for CSV and TSV files?",
+    "expectedDoc": "retrieval-notes.tsv",
+    "expectedSubstrings": ["table_rows", "900", "max 12 rows"],
+    "referenceAnswer": "CSV and TSV files use table_rows with max 900 characters and repeated headers (max 12 rows per chunk).",
+    "answerable": true
+  },
+  {
+    "id": "q19",
+    "category": "tabular",
+    "question": "How are Markdown files chunked and what is their overlap?",
+    "expectedDoc": "retrieval-notes.tsv",
+    "expectedSubstrings": ["markdown_sections", "1000", "150"],
+    "referenceAnswer": "Markdown files use markdown_sections with 1000 max characters and 150 overlap characters.",
+    "answerable": true
+  },
+  {
+    "id": "q20",
+    "category": "tabular",
+    "question": "What chunking strategy preserves JSON array records or object key prefixes?",
+    "expectedDoc": "retrieval-notes.tsv",
+    "expectedSubstrings": ["json_records", "900", "[Key: ...]"],
+    "referenceAnswer": "JSON files use json_records (900 max chars, 0 overlap) grouping array records or object keys.",
+    "answerable": true
+  },
+  {
+    "id": "q21",
+    "category": "api",
+    "question": "What is the endpoint path and maximum message length for Chatbot Streaming Chat?",
+    "expectedDoc": "api-reference.json",
+    "expectedSubstrings": ["/api/chat/{chatbotId}", "2000"],
+    "referenceAnswer": "POST /api/chat/{chatbotId} accepts messages up to 2000 characters.",
+    "answerable": true
+  },
+  {
+    "id": "q22",
+    "category": "api",
+    "question": "Which optional header enables NDJSON status events on the Tool Agent chat endpoint?",
+    "expectedDoc": "api-reference.json",
+    "expectedSubstrings": ["X-Stream-Events: 1", "/api/chat/tool/{serviceId}"],
+    "referenceAnswer": "Sending X-Stream-Events: 1 to POST /api/chat/tool/{serviceId} enables NDJSON status events.",
+    "answerable": true
+  },
+  {
+    "id": "q23",
+    "category": "api",
+    "question": "What HTTP headers are exposed by the Tool Agent Streaming Chat endpoint?",
+    "expectedDoc": "api-reference.json",
+    "expectedSubstrings": ["X-Session-Id", "X-Stream-Format"],
+    "referenceAnswer": "It exposes X-Session-Id and X-Stream-Format headers.",
+    "answerable": true
+  },
+  {
+    "id": "q24",
+    "category": "api",
+    "question": "Which endpoint returns public widget branding config for a Tool Agent?",
+    "expectedDoc": "api-reference.json",
+    "expectedSubstrings": ["/api/chat/tool/{serviceId}/config", "widgetTitle"],
+    "referenceAnswer": "GET /api/chat/tool/{serviceId}/config returns widgetTitle, widgetColor, and welcomeMessage.",
+    "answerable": true
+  },
+  {
+    "id": "q25",
+    "category": "api",
+    "question": "What file formats and max size are accepted by the Document Upload endpoint?",
+    "expectedDoc": "api-reference.json",
+    "expectedSubstrings": ["maxFileSizeMb", "pdf", "csv", "json"],
+    "referenceAnswer": "It accepts pdf, txt, csv, tsv, md, markdown, and json files up to 10 MB.",
+    "answerable": true
+  },
+  {
+    "id": "q26",
+    "category": "api",
+    "question": "What protocol and timeout does the MCP Server Discovery endpoint use?",
+    "expectedDoc": "api-reference.json",
+    "expectedSubstrings": ["JSON-RPC 2.0", "2024-11-05", "10000"],
+    "referenceAnswer": "It uses JSON-RPC 2.0 over Streamable HTTP (2024-11-05) with a 10000 ms timeout.",
+    "answerable": true
+  },
+  {
+    "id": "q27",
+    "category": "api",
+    "question": "What fields are sent to the Lead Capture Submission endpoint?",
+    "expectedDoc": "api-reference.json",
+    "expectedSubstrings": ["/api/chat/{chatbotId}/lead", "sessionId", "email", "question"],
+    "referenceAnswer": "POST /api/chat/{chatbotId}/lead expects sessionId, email, and question.",
+    "answerable": true
+  },
+  {
+    "id": "q28",
+    "category": "api",
+    "question": "What does HTTP 403 indicate on Uveriq chat endpoints?",
+    "expectedDoc": "api-reference.json",
+    "expectedSubstrings": ["403", "Disallowed request origin or monthly message quota exceeded"],
+    "referenceAnswer": "HTTP 403 indicates either a disallowed request origin or an exceeded monthly message quota.",
+    "answerable": true
+  },
+  {
+    "id": "q29",
+    "category": "security",
+    "question": "How are customer API keys stored in the database?",
+    "expectedDoc": "security-policy.txt",
+    "expectedSubstrings": ["SHA-256", "keyHash", "keyPrefix"],
+    "referenceAnswer": "API keys are hashed with SHA-256 and stored in keyHash alongside a short keyPrefix.",
+    "answerable": true
+  },
+  {
+    "id": "q30",
+    "category": "security",
+    "question": "Why does assertUrlIsSafe run at call time instead of only when saving a tool?",
+    "expectedDoc": "security-policy.txt",
+    "expectedSubstrings": ["DNS rebinding", "assertUrlIsSafe"],
+    "referenceAnswer": "Running assertUrlIsSafe at call time prevents DNS rebinding attacks where a domain is later repointed to an internal IP.",
+    "answerable": true
+  },
+  {
+    "id": "q31",
+    "category": "security",
+    "question": "Which IPv4 ranges are blocked by the SSRF guard?",
+    "expectedDoc": "security-policy.txt",
+    "expectedSubstrings": ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "169.254.0.0/16"],
+    "referenceAnswer": "It blocks 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 127.0.0.0/8, and 169.254.0.0/16.",
+    "answerable": true
+  },
+  {
+    "id": "q32",
+    "category": "security",
+    "question": "What IPv6 addresses are blocked by SSRF protection?",
+    "expectedDoc": "security-policy.txt",
+    "expectedSubstrings": ["::1", "fc/fd", "fe80"],
+    "referenceAnswer": "IPv6 loopback (::1), unique local (fc/fd), and link-local (fe80) addresses are blocked.",
+    "answerable": true
+  },
+  {
+    "id": "q33",
+    "category": "security",
+    "question": "What are the timeout and response size limits for custom HTTP tool calls?",
+    "expectedDoc": "security-policy.txt",
+    "expectedSubstrings": ["8000ms", "100000 bytes"],
+    "referenceAnswer": "Custom HTTP tool calls enforce an 8000ms timeout and a 100KB (100000 byte) response cap.",
+    "answerable": true
+  },
+  {
+    "id": "q34",
+    "category": "security",
+    "question": "What happens when Upstash Redis is unreachable during rate limit checks?",
+    "expectedDoc": "security-policy.txt",
+    "expectedSubstrings": ["fails open", "Upstash Redis"],
+    "referenceAnswer": "The rate limiter fails open and logs a warning to preserve uptime for live visitor chat.",
+    "answerable": true
+  },
+  {
+    "id": "q35",
+    "category": "security",
+    "question": "How are Razorpay webhook payloads verified before updating quotas?",
+    "expectedDoc": "security-policy.txt",
+    "expectedSubstrings": ["HMAC-SHA256", "Razorpay"],
+    "referenceAnswer": "Razorpay webhooks are verified using HMAC-SHA256 signature validation.",
+    "answerable": true
+  },
+  {
+    "id": "q36",
+    "category": "security",
+    "question": "How are Tool Agent RAG documents isolated from standard customer chatbots?",
+    "expectedDoc": "security-policy.txt",
+    "expectedSubstrings": ["tool_agent_kb", "INTERNAL"],
+    "referenceAnswer": "They are stored under a hidden internal Chatbot record with memoryType tool_agent_kb and Service status INTERNAL.",
+    "answerable": true
+  },
+  {
+    "id": "q37",
+    "category": "factual",
+    "question": "How can an owner test a chatbot without generating an API key?",
+    "expectedDoc": "onboarding-faq.txt",
+    "expectedSubstrings": ["Playground", "dashboard session"],
+    "referenceAnswer": "Use the built-in Playground tab, which authenticates with the active dashboard session.",
+    "answerable": true
+  },
+  {
+    "id": "q38",
+    "category": "factual",
+    "question": "How are remote MCP tool URLs encoded after discovery?",
+    "expectedDoc": "onboarding-faq.txt",
+    "expectedSubstrings": ["#mcp_tool=<toolName>"],
+    "referenceAnswer": "Each discovered MCP tool URL is stored with a #mcp_tool=<toolName> fragment.",
+    "answerable": true
+  },
+  {
+    "id": "q39",
+    "category": "factual",
+    "question": "When does incremental conversation summarization trigger in Tool Agents?",
+    "expectedDoc": "onboarding-faq.txt",
+    "expectedSubstrings": ["SUMMARIZE_TRIGGER = 20", "HISTORY_LIMIT = 10", "300 tokens"],
+    "referenceAnswer": "It triggers above 20 messages, folding turns older than the 10-message window into a summary capped at 300 tokens.",
+    "answerable": true
+  },
+  {
+    "id": "q40",
+    "category": "factual",
+    "question": "What happens in lib/ai/retrieve.ts when pgvector returns zero matches?",
+    "expectedDoc": "onboarding-faq.txt",
+    "expectedSubstrings": ["lexical keyword matching", "0.02", "50 ready chunks"],
+    "referenceAnswer": "It falls back to lexical keyword matching across up to 50 ready chunks.",
+    "answerable": true
+  },
+  {
+    "id": "q41",
+    "category": "factual",
+    "question": "How do you exclude a document from retrieval without deleting its chunks?",
+    "expectedDoc": "onboarding-faq.txt",
+    "expectedSubstrings": ["enabled boolean flag"],
+    "referenceAnswer": "Toggle the document's enabled boolean flag off.",
+    "answerable": true
+  },
+  {
+    "id": "q42",
+    "category": "factual",
+    "question": "What code snippet formats are shown when generating a Tool Agent API key?",
+    "expectedDoc": "onboarding-faq.txt",
+    "expectedSubstrings": ["HTML script snippet", "React component snippet", "cURL"],
+    "referenceAnswer": "The modal provides HTML script, React component, and cURL test command snippets.",
+    "answerable": true
+  },
+  {
+    "id": "q43",
+    "category": "paraphrased",
+    "question": "How does the platform stop a chatbot from making things up outside its uploaded files?",
+    "expectedDoc": "product-guide.md",
+    "expectedSubstrings": ["restrictToContext"],
+    "referenceAnswer": "The restrictToContext guardrail forces chatbots to decline answering when context does not support a claim.",
+    "answerable": true
+  },
+  {
+    "id": "q44",
+    "category": "paraphrased",
+    "question": "What prevents duplicate vectors if an ingestion background job runs twice?",
+    "expectedDoc": "product-guide.md",
+    "expectedSubstrings": ["deleteMany"],
+    "referenceAnswer": "Prior chunks are deleted idempotently via deleteMany before inserting fresh vectors.",
+    "answerable": true
+  },
+  {
+    "id": "q45",
+    "category": "paraphrased",
+    "question": "How does Uveriq avoid dropping an answer halfway through streaming when hitting token limits?",
+    "expectedDoc": "product-guide.md",
+    "expectedSubstrings": ["partial tokens", "continuation prompt"],
+    "referenceAnswer": "Accumulated partial tokens are appended to a continuation prompt for the fallback model so streaming resumes seamlessly.",
+    "answerable": true
+  },
+  {
+    "id": "q46",
+    "category": "paraphrased",
+    "question": "Which pricing tier costs under $25 per month and gives more than 1000 messages?",
+    "expectedDoc": "pricing-plans.csv",
+    "expectedSubstrings": ["STARTER", "19", "2000"],
+    "referenceAnswer": "The STARTER plan costs $19/month and provides 2,000 messages.",
+    "answerable": true
+  },
+  {
+    "id": "q47",
+    "category": "paraphrased",
+    "question": "How do you stop attackers from tricking a custom tool into reading cloud metadata endpoints?",
+    "expectedDoc": "security-policy.txt",
+    "expectedSubstrings": ["169.254.0.0/16", "cloud metadata"],
+    "referenceAnswer": "assertUrlIsSafe blocks link-local IPv4 range 169.254.0.0/16 used by cloud metadata services.",
+    "answerable": true
+  },
+  {
+    "id": "q48",
+    "category": "paraphrased",
+    "question": "What keeps conversation compression costs flat as chat sessions become very long?",
+    "expectedDoc": "onboarding-faq.txt",
+    "expectedSubstrings": ["summarizedUpTo", "incremental summarization"],
+    "referenceAnswer": "Incremental summarization folds only messages newer than summarizedUpTo into memorySummary.",
+    "answerable": true
+  },
+  {
+    "id": "q49",
+    "category": "paraphrased",
+    "question": "How do visitors submit their email when the bot cannot find an answer?",
+    "expectedDoc": "onboarding-faq.txt",
+    "expectedSubstrings": ["leadCaptureEnabled", "leadQuestion"],
+    "referenceAnswer": "When leadCaptureEnabled is on and wasAnswered is false, the widget prompts for an email and saves it with leadQuestion.",
+    "answerable": true
+  },
+  {
+    "id": "q50",
+    "category": "paraphrased",
+    "question": "What error status code comes back when a customer calls the API from an unlisted domain?",
+    "expectedDoc": "security-policy.txt",
+    "expectedSubstrings": ["HTTP 403", "This domain is not authorized."],
+    "referenceAnswer": "The API returns HTTP 403 with 'This domain is not authorized.'",
+    "answerable": true
+  },
+  {
+    "id": "q51",
+    "category": "unanswerable",
+    "question": "What is Uveriq's SOC 2 Type II auditor firm name and certification date?",
+    "expectedDoc": null,
+    "expectedSubstrings": [],
+    "referenceAnswer": "Not stated in the knowledge base.",
+    "answerable": false
+  },
+  {
+    "id": "q52",
+    "category": "unanswerable",
+    "question": "Does Uveriq offer a native mobile SDK for SwiftUI on iOS?",
+    "expectedDoc": null,
+    "expectedSubstrings": [],
+    "referenceAnswer": "Not stated in the knowledge base.",
+    "answerable": false
+  },
+  {
+    "id": "q53",
+    "category": "unanswerable",
+    "question": "What annual discount percentage does Uveriq apply to yearly subscriptions?",
+    "expectedDoc": null,
+    "expectedSubstrings": [],
+    "referenceAnswer": "Not stated in the knowledge base.",
+    "answerable": false
+  },
+  {
+    "id": "q54",
+    "category": "unanswerable",
+    "question": "Which AWS region hosts Uveriq's primary Kubernetes cluster?",
+    "expectedDoc": null,
+    "expectedSubstrings": [],
+    "referenceAnswer": "Not stated in the knowledge base.",
+    "answerable": false
+  },
+  {
+    "id": "q55",
+    "category": "unanswerable",
+    "question": "Who is Uveriq's Chief Financial Officer?",
+    "expectedDoc": null,
+    "expectedSubstrings": [],
+    "referenceAnswer": "Not stated in the knowledge base.",
+    "answerable": false
+  },
+  {
+    "id": "q56",
+    "category": "unanswerable",
+    "question": "How do I configure Okta SAML Single Sign-On metadata XML in Uveriq?",
+    "expectedDoc": null,
+    "expectedSubstrings": [],
+    "referenceAnswer": "Not stated in the knowledge base.",
+    "answerable": false
+  },
+  {
+    "id": "q57",
+    "category": "unanswerable",
+    "question": "What is the exact fine-tuning GPU cost per million tokens on Uveriq?",
+    "expectedDoc": null,
+    "expectedSubstrings": [],
+    "referenceAnswer": "Not stated in the knowledge base.",
+    "answerable": false
+  },
+  {
+    "id": "q58",
+    "category": "unanswerable",
+    "question": "Does Uveriq support GraphQL subscriptions for voice audio streaming?",
+    "expectedDoc": null,
+    "expectedSubstrings": [],
+    "referenceAnswer": "Not stated in the knowledge base.",
+    "answerable": false
+  },
+  {
+    "id": "q59",
+    "category": "unanswerable",
+    "question": "What is the SLA penalty credit percentage if uptime drops below 99.9%?",
+    "expectedDoc": null,
+    "expectedSubstrings": [],
+    "referenceAnswer": "Not stated in the knowledge base.",
+    "answerable": false
+  },
+  {
+    "id": "q60",
+    "category": "unanswerable",
+    "question": "How many employees work at Uveriq's London headquarters?",
+    "expectedDoc": null,
+    "expectedSubstrings": [],
+    "referenceAnswer": "Not stated in the knowledge base.",
+    "answerable": false
+  }
+]

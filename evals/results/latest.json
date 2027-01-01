@@ -1,0 +1,4171 @@
+{
+  "timestamp": "2027-01-01T19:23:54.331Z",
+  "baseline": {
+    "config": {
+      "chunking": "naive",
+      "provider": "fast",
+      "mode": "offline",
+      "abstainThreshold": 0.25,
+      "topK": 5,
+      "totalChunks": 18,
+      "strategyCounts": {
+        "naive_fixed": 18
+      },
+      "totalQuestions": 60,
+      "answerableCount": 50,
+      "unanswerableCount": 10
+    },
+    "metrics": {
+      "recallAt1": 70,
+      "recallAt3": 90,
+      "recallAt5": 98,
+      "docRecallAt1": 76,
+      "docRecallAt3": 92,
+      "docRecallAt5": 100,
+      "mrr": 0.808,
+      "contextGroundedness": 80.7,
+      "abstentionAccuracy": 100,
+      "falseAbstentionRate": 90,
+      "lexicalFallbackRate": 0
+    },
+    "categories": {
+      "factual": {
+        "questions": 17,
+        "recallAt1": 76.5,
+        "recallAt3": 94.1,
+        "recallAt5": 100,
+        "mrr": 0.858,
+        "contextGroundedness": 82.2
+      },
+      "tabular": {
+        "questions": 9,
+        "recallAt1": 55.6,
+        "recallAt3": 77.8,
+        "recallAt5": 100,
+        "mrr": 0.717,
+        "contextGroundedness": 75.9
+      },
+      "api": {
+        "questions": 8,
+        "recallAt1": 50,
+        "recallAt3": 87.5,
+        "recallAt5": 87.5,
+        "mrr": 0.688,
+        "contextGroundedness": 76.5
+      },
+      "security": {
+        "questions": 8,
+        "recallAt1": 100,
+        "recallAt3": 100,
+        "recallAt5": 100,
+        "mrr": 1,
+        "contextGroundedness": 90.2
+      },
+      "paraphrased": {
+        "questions": 8,
+        "recallAt1": 62.5,
+        "recallAt3": 87.5,
+        "recallAt5": 100,
+        "mrr": 0.733,
+        "contextGroundedness": 77.7
+      },
+      "unanswerable": {
+        "questions": 10,
+        "abstentionAccuracy": 100
+      }
+    },
+    "misses": [
+      {
+        "id": "q28",
+        "category": "api",
+        "question": "What does HTTP 403 indicate on Uveriq chat endpoints?",
+        "answerable": true,
+        "topSimilarity": 0.1244,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1244
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0926
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0954
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0837
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0621
+          }
+        ],
+        "evidenceRank": null,
+        "docRank": 4,
+        "contextGroundedness": 0.462
+      }
+    ],
+    "perItem": [
+      {
+        "id": "q01",
+        "category": "factual",
+        "question": "What three memory modes do Uveriq RAG chatbots support?",
+        "answerable": true,
+        "topSimilarity": 0.1668,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1668
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0564
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0675
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0378
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.037
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.875
+      },
+      {
+        "id": "q02",
+        "category": "factual",
+        "question": "Where are per-visitor semantic facts stored for long-term memory chatbots?",
+        "answerable": true,
+        "topSimilarity": 0.3311,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.3311
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1254
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0945
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0698
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0216
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.714
+      },
+      {
+        "id": "q03",
+        "category": "factual",
+        "question": "What is the maximum number of tool-calling rounds per user message in Tool Agents?",
+        "answerable": true,
+        "topSimilarity": 0.268,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.268
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1373
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0798
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0588
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1255
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 1
+      },
+      {
+        "id": "q04",
+        "category": "factual",
+        "question": "What numeric score range does a Lead Automation Agent assign to each lead?",
+        "answerable": true,
+        "topSimilarity": 0.1752,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1752
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1685
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0899
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0714
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0461
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.778
+      },
+      {
+        "id": "q05",
+        "category": "factual",
+        "question": "Which option does unpdf use to preserve PDF page numbers during ingestion?",
+        "answerable": true,
+        "topSimilarity": 0.0968,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0968
+          },
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.1003
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0416
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0542
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0604
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.857
+      },
+      {
+        "id": "q06",
+        "category": "factual",
+        "question": "How many vector dimensions do all Uveriq embedding providers output?",
+        "answerable": true,
+        "topSimilarity": 0.0875,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0875
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0667
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0363
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0742
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.023
+          }
+        ],
+        "evidenceRank": 3,
+        "docRank": 3,
+        "contextGroundedness": 0.4
+      },
+      {
+        "id": "q07",
+        "category": "factual",
+        "question": "How does Inngest handle exhausted retries during document ingestion?",
+        "answerable": true,
+        "topSimilarity": 0.0985,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0985
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0328
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0341
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0739
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0724
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.929
+      },
+      {
+        "id": "q08",
+        "category": "factual",
+        "question": "What is the 3-tier LLM fallback order when Groq hits 429 rate limits?",
+        "answerable": true,
+        "topSimilarity": 0.1461,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1461
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0528
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0312
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0234
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0346
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 2,
+        "contextGroundedness": 0.857
+      },
+      {
+        "id": "q09",
+        "category": "factual",
+        "question": "What default temperature and max_tokens are used for primary Groq chat inference?",
+        "answerable": true,
+        "topSimilarity": 0.2471,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.2471
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1112
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.085
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0299
+          },
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.0744
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.875
+      },
+      {
+        "id": "q10",
+        "category": "factual",
+        "question": "How is grounded accuracy calculated on the chatbot analytics dashboard?",
+        "answerable": true,
+        "topSimilarity": 0.1441,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1441
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1733
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0981
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1132
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0548
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.923
+      },
+      {
+        "id": "q11",
+        "category": "factual",
+        "question": "Which widget file is used to embed a Tool Agent on external sites?",
+        "answerable": true,
+        "topSimilarity": 0.1424,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1424
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1528
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1452
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0932
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1315
+          }
+        ],
+        "evidenceRank": 4,
+        "docRank": 3,
+        "contextGroundedness": 0.727
+      },
+      {
+        "id": "q12",
+        "category": "tabular",
+        "question": "What is the monthly price and message quota of the PRO plan?",
+        "answerable": true,
+        "topSimilarity": 0.1855,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.1855
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1083
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.077
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0538
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0476
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.667
+      },
+      {
+        "id": "q13",
+        "category": "tabular",
+        "question": "How many chatbots and documents per bot are allowed on the FREE plan?",
+        "answerable": true,
+        "topSimilarity": 0.087,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.087
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0727
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0408
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0337
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0366
+          }
+        ],
+        "evidenceRank": 4,
+        "docRank": 4,
+        "contextGroundedness": 0.778
+      },
+      {
+        "id": "q14",
+        "category": "tabular",
+        "question": "What is the rate limit in requests per minute for the SCALE plan?",
+        "answerable": true,
+        "topSimilarity": 0.0944,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0944
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0655
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.042
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0557
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0576
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.75
+      },
+      {
+        "id": "q15",
+        "category": "tabular",
+        "question": "Which support tier is included with the ENTERPRISE plan?",
+        "answerable": true,
+        "topSimilarity": 0.07,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.07
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0321
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0569
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0374
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0321
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 2,
+        "contextGroundedness": 0.6
+      },
+      {
+        "id": "q16",
+        "category": "tabular",
+        "question": "Does the STARTER plan support custom origins and lead capture?",
+        "answerable": true,
+        "topSimilarity": 0.1074,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.1074
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1159
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.103
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0219
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0343
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.556
+      },
+      {
+        "id": "q17",
+        "category": "tabular",
+        "question": "Which chunking strategy and max chunk chars are used for PDF files?",
+        "answerable": true,
+        "topSimilarity": 0.1884,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.1884
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1054
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0816
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0458
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0568
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.875
+      },
+      {
+        "id": "q18",
+        "category": "tabular",
+        "question": "What chunking strategy is used for CSV and TSV files?",
+        "answerable": true,
+        "topSimilarity": 0.1423,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1423
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0968
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0418
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.118
+          },
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.0211
+          }
+        ],
+        "evidenceRank": 5,
+        "docRank": 5,
+        "contextGroundedness": 0.846
+      },
+      {
+        "id": "q19",
+        "category": "tabular",
+        "question": "How are Markdown files chunked and what is their overlap?",
+        "answerable": true,
+        "topSimilarity": 0.1411,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1411
+          },
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.061
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.052
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0603
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.03
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 2,
+        "contextGroundedness": 0.9
+      },
+      {
+        "id": "q20",
+        "category": "tabular",
+        "question": "What chunking strategy preserves JSON array records or object key prefixes?",
+        "answerable": true,
+        "topSimilarity": 0.183,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.183
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1026
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0519
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0857
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0335
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.857
+      },
+      {
+        "id": "q21",
+        "category": "api",
+        "question": "What is the endpoint path and maximum message length for Chatbot Streaming Chat?",
+        "answerable": true,
+        "topSimilarity": 0.1764,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1764
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1372
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0626
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0829
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0536
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.778
+      },
+      {
+        "id": "q22",
+        "category": "api",
+        "question": "Which optional header enables NDJSON status events on the Tool Agent chat endpoint?",
+        "answerable": true,
+        "topSimilarity": 0.2847,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.2847
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1736
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1134
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0991
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1268
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.7
+      },
+      {
+        "id": "q23",
+        "category": "api",
+        "question": "What HTTP headers are exposed by the Tool Agent Streaming Chat endpoint?",
+        "answerable": true,
+        "topSimilarity": 0.2029,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.2029
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1664
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1737
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1391
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0804
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.8
+      },
+      {
+        "id": "q24",
+        "category": "api",
+        "question": "Which endpoint returns public widget branding config for a Tool Agent?",
+        "answerable": true,
+        "topSimilarity": 0.1186,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1186
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0759
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1117
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0873
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.2061
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 1,
+        "contextGroundedness": 0.875
+      },
+      {
+        "id": "q25",
+        "category": "api",
+        "question": "What file formats and max size are accepted by the Document Upload endpoint?",
+        "answerable": true,
+        "topSimilarity": 0.1058,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1058
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0861
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0508
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1174
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0502
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.857
+      },
+      {
+        "id": "q26",
+        "category": "api",
+        "question": "What protocol and timeout does the MCP Server Discovery endpoint use?",
+        "answerable": true,
+        "topSimilarity": 0.1642,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1642
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0995
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1218
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0389
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.038
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 2,
+        "contextGroundedness": 0.9
+      },
+      {
+        "id": "q27",
+        "category": "api",
+        "question": "What fields are sent to the Lead Capture Submission endpoint?",
+        "answerable": true,
+        "topSimilarity": 0.1288,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1288
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0582
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0665
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0611
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0353
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 2,
+        "contextGroundedness": 0.75
+      },
+      {
+        "id": "q28",
+        "category": "api",
+        "question": "What does HTTP 403 indicate on Uveriq chat endpoints?",
+        "answerable": true,
+        "topSimilarity": 0.1244,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1244
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0926
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0954
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0837
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0621
+          }
+        ],
+        "evidenceRank": null,
+        "docRank": 4,
+        "contextGroundedness": 0.462
+      },
+      {
+        "id": "q29",
+        "category": "security",
+        "question": "How are customer API keys stored in the database?",
+        "answerable": true,
+        "topSimilarity": 0.1477,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1477
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0907
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0521
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0724
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.056
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.8
+      },
+      {
+        "id": "q30",
+        "category": "security",
+        "question": "Why does assertUrlIsSafe run at call time instead of only when saving a tool?",
+        "answerable": true,
+        "topSimilarity": 0.199,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.199
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1461
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1203
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0938
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0422
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.882
+      },
+      {
+        "id": "q31",
+        "category": "security",
+        "question": "Which IPv4 ranges are blocked by the SSRF guard?",
+        "answerable": true,
+        "topSimilarity": 0.0911,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0911
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0777
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.5667
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.4833
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.075
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.714
+      },
+      {
+        "id": "q32",
+        "category": "security",
+        "question": "What IPv6 addresses are blocked by SSRF protection?",
+        "answerable": true,
+        "topSimilarity": 0.108,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.108
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0625
+          },
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.0994
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.4833
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0855
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 1
+      },
+      {
+        "id": "q33",
+        "category": "security",
+        "question": "What are the timeout and response size limits for custom HTTP tool calls?",
+        "answerable": true,
+        "topSimilarity": 0.2253,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.2253
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1322
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1227
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.074
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0847
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 1
+      },
+      {
+        "id": "q34",
+        "category": "security",
+        "question": "What happens when Upstash Redis is unreachable during rate limit checks?",
+        "answerable": true,
+        "topSimilarity": 0.1478,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1478
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1421
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0328
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.1026
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0543
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.917
+      },
+      {
+        "id": "q35",
+        "category": "security",
+        "question": "How are Razorpay webhook payloads verified before updating quotas?",
+        "answerable": true,
+        "topSimilarity": 0.0347,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0347
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.024
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0393
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 1
+      },
+      {
+        "id": "q36",
+        "category": "security",
+        "question": "How are Tool Agent RAG documents isolated from standard customer chatbots?",
+        "answerable": true,
+        "topSimilarity": 0.2388,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.2388
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.141
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1926
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.094
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1569
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.9
+      },
+      {
+        "id": "q37",
+        "category": "factual",
+        "question": "How can an owner test a chatbot without generating an API key?",
+        "answerable": true,
+        "topSimilarity": 0.108,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.108
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1236
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0729
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1537
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0961
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.875
+      },
+      {
+        "id": "q38",
+        "category": "factual",
+        "question": "How are remote MCP tool URLs encoded after discovery?",
+        "answerable": true,
+        "topSimilarity": 0.1642,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1642
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1343
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.132
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0775
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0807
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.889
+      },
+      {
+        "id": "q39",
+        "category": "factual",
+        "question": "When does incremental conversation summarization trigger in Tool Agents?",
+        "answerable": true,
+        "topSimilarity": 0.1283,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1283
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0837
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1278
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0445
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1664
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.8
+      },
+      {
+        "id": "q40",
+        "category": "factual",
+        "question": "What happens in lib/ai/retrieve.ts when pgvector returns zero matches?",
+        "answerable": true,
+        "topSimilarity": 0.2971,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.2971
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1271
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.059
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0524
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0971
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.917
+      },
+      {
+        "id": "q41",
+        "category": "factual",
+        "question": "How do you exclude a document from retrieval without deleting its chunks?",
+        "answerable": true,
+        "topSimilarity": 0.1866,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1866
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0952
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0732
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0497
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.028
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.667
+      },
+      {
+        "id": "q42",
+        "category": "factual",
+        "question": "What code snippet formats are shown when generating a Tool Agent API key?",
+        "answerable": true,
+        "topSimilarity": 0.2803,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.2803
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1737
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.152
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1549
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1167
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 1,
+        "contextGroundedness": 0.9
+      },
+      {
+        "id": "q43",
+        "category": "paraphrased",
+        "question": "How does the platform stop a chatbot from making things up outside its uploaded files?",
+        "answerable": true,
+        "topSimilarity": 0.0853,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0853
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0873
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0448
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0452
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.06
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.8
+      },
+      {
+        "id": "q44",
+        "category": "paraphrased",
+        "question": "What prevents duplicate vectors if an ingestion background job runs twice?",
+        "answerable": true,
+        "topSimilarity": 0.0845,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0845
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0573
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0434
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0231
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0843
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.625
+      },
+      {
+        "id": "q45",
+        "category": "paraphrased",
+        "question": "How does Uveriq avoid dropping an answer halfway through streaming when hitting token limits?",
+        "answerable": true,
+        "topSimilarity": 0.1387,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1387
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0691
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1466
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1223
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.074
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.769
+      },
+      {
+        "id": "q46",
+        "category": "paraphrased",
+        "question": "Which pricing tier costs under $25 per month and gives more than 1000 messages?",
+        "answerable": true,
+        "topSimilarity": 0.0332,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0332
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0404
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.65
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0549
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.525
+          }
+        ],
+        "evidenceRank": 3,
+        "docRank": 3,
+        "contextGroundedness": 0.429
+      },
+      {
+        "id": "q47",
+        "category": "paraphrased",
+        "question": "How do you stop attackers from tricking a custom tool into reading cloud metadata endpoints?",
+        "answerable": true,
+        "topSimilarity": 0.0643,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0643
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0357
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0227
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.6727
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.6273
+          }
+        ],
+        "evidenceRank": 5,
+        "docRank": 4,
+        "contextGroundedness": 0.818
+      },
+      {
+        "id": "q48",
+        "category": "paraphrased",
+        "question": "What keeps conversation compression costs flat as chat sessions become very long?",
+        "answerable": true,
+        "topSimilarity": 0.0424,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0424
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.08
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.08
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0288
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0255
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.857
+      },
+      {
+        "id": "q49",
+        "category": "paraphrased",
+        "question": "How do visitors submit their email when the bot cannot find an answer?",
+        "answerable": true,
+        "topSimilarity": 0.0915,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0915
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.1172
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0767
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0349
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0984
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.917
+      },
+      {
+        "id": "q50",
+        "category": "paraphrased",
+        "question": "What error status code comes back when a customer calls the API from an unlisted domain?",
+        "answerable": true,
+        "topSimilarity": 0.1088,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1088
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1289
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0473
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0778
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0522
+          }
+        ],
+        "evidenceRank": 3,
+        "docRank": 1,
+        "contextGroundedness": 1
+      },
+      {
+        "id": "q51",
+        "category": "unanswerable",
+        "question": "What is Uveriq's SOC 2 Type II auditor firm name and certification date?",
+        "answerable": false,
+        "topSimilarity": 0.0679,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0679
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0444
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0487
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.029
+          },
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.1286
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q52",
+        "category": "unanswerable",
+        "question": "Does Uveriq offer a native mobile SDK for SwiftUI on iOS?",
+        "answerable": false,
+        "topSimilarity": 0.0975,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0975
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0213
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.022
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0531
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0628
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q53",
+        "category": "unanswerable",
+        "question": "What annual discount percentage does Uveriq apply to yearly subscriptions?",
+        "answerable": false,
+        "topSimilarity": 0.0879,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0879
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.033
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0708
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.1313
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0304
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q54",
+        "category": "unanswerable",
+        "question": "Which AWS region hosts Uveriq's primary Kubernetes cluster?",
+        "answerable": false,
+        "topSimilarity": 0.0599,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0599
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0566
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.1266
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.4714
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0741
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q55",
+        "category": "unanswerable",
+        "question": "Who is Uveriq's Chief Financial Officer?",
+        "answerable": false,
+        "topSimilarity": 0.0793,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0793
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.046
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0347
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0498
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0433
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q56",
+        "category": "unanswerable",
+        "question": "How do I configure Okta SAML Single Sign-On metadata XML in Uveriq?",
+        "answerable": false,
+        "topSimilarity": 0.0438,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0438
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0271
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0362
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0599
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0417
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q57",
+        "category": "unanswerable",
+        "question": "What is the exact fine-tuning GPU cost per million tokens on Uveriq?",
+        "answerable": false,
+        "topSimilarity": 0.0967,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0967
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0344
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0427
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.069
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0828
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q58",
+        "category": "unanswerable",
+        "question": "Does Uveriq support GraphQL subscriptions for voice audio streaming?",
+        "answerable": false,
+        "topSimilarity": 0.1123,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1123
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.102
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0665
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0894
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0307
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q59",
+        "category": "unanswerable",
+        "question": "What is the SLA penalty credit percentage if uptime drops below 99.9%?",
+        "answerable": false,
+        "topSimilarity": 0.0268,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0268
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0527
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0723
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0913
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0408
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q60",
+        "category": "unanswerable",
+        "question": "How many employees work at Uveriq's London headquarters?",
+        "answerable": false,
+        "topSimilarity": 0.028,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.028
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0283
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.035
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.6143
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.5429
+          }
+        ],
+        "abstainedByThreshold": true
+      }
+    ]
+  },
+  "current": {
+    "config": {
+      "chunking": "type-aware",
+      "provider": "fast",
+      "mode": "offline",
+      "abstainThreshold": 0.25,
+      "topK": 5,
+      "totalChunks": 25,
+      "strategyCounts": {
+        "json_records": 3,
+        "recursive_text": 9,
+        "table_rows": 4,
+        "markdown_sections": 9
+      },
+      "totalQuestions": 60,
+      "answerableCount": 50,
+      "unanswerableCount": 10
+    },
+    "metrics": {
+      "recallAt1": 68,
+      "recallAt3": 92,
+      "recallAt5": 96,
+      "docRecallAt1": 80,
+      "docRecallAt3": 100,
+      "docRecallAt5": 100,
+      "mrr": 0.806,
+      "contextGroundedness": 79,
+      "abstentionAccuracy": 100,
+      "falseAbstentionRate": 82,
+      "lexicalFallbackRate": 0
+    },
+    "categories": {
+      "factual": {
+        "questions": 17,
+        "recallAt1": 76.5,
+        "recallAt3": 94.1,
+        "recallAt5": 94.1,
+        "mrr": 0.843,
+        "contextGroundedness": 79.9
+      },
+      "tabular": {
+        "questions": 9,
+        "recallAt1": 55.6,
+        "recallAt3": 100,
+        "recallAt5": 100,
+        "mrr": 0.778,
+        "contextGroundedness": 71.9
+      },
+      "api": {
+        "questions": 8,
+        "recallAt1": 62.5,
+        "recallAt3": 87.5,
+        "recallAt5": 87.5,
+        "mrr": 0.75,
+        "contextGroundedness": 75.1
+      },
+      "security": {
+        "questions": 8,
+        "recallAt1": 100,
+        "recallAt3": 100,
+        "recallAt5": 100,
+        "mrr": 1,
+        "contextGroundedness": 90.2
+      },
+      "paraphrased": {
+        "questions": 8,
+        "recallAt1": 37.5,
+        "recallAt3": 75,
+        "recallAt5": 100,
+        "mrr": 0.619,
+        "contextGroundedness": 77.7
+      },
+      "unanswerable": {
+        "questions": 10,
+        "abstentionAccuracy": 100
+      }
+    },
+    "misses": [
+      {
+        "id": "q11",
+        "category": "factual",
+        "question": "Which widget file is used to embed a Tool Agent on external sites?",
+        "answerable": true,
+        "topSimilarity": 0.1691,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1691
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1528
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.2072
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.113
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1315
+          }
+        ],
+        "evidenceRank": null,
+        "docRank": 3,
+        "contextGroundedness": 0.727
+      },
+      {
+        "id": "q28",
+        "category": "api",
+        "question": "What does HTTP 403 indicate on Uveriq chat endpoints?",
+        "answerable": true,
+        "topSimilarity": 0.1244,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1244
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1263
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0841
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1212
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.087
+          }
+        ],
+        "evidenceRank": null,
+        "docRank": 3,
+        "contextGroundedness": 0.462
+      }
+    ],
+    "perItem": [
+      {
+        "id": "q01",
+        "category": "factual",
+        "question": "What three memory modes do Uveriq RAG chatbots support?",
+        "answerable": true,
+        "topSimilarity": 0.2369,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.2369
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0675
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0839
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0233
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.051
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.875
+      },
+      {
+        "id": "q02",
+        "category": "factual",
+        "question": "Where are per-visitor semantic facts stored for long-term memory chatbots?",
+        "answerable": true,
+        "topSimilarity": 0.3894,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.3894
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0945
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0715
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0698
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0703
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.714
+      },
+      {
+        "id": "q03",
+        "category": "factual",
+        "question": "What is the maximum number of tool-calling rounds per user message in Tool Agents?",
+        "answerable": true,
+        "topSimilarity": 0.3502,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.3502
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1473
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1642
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0392
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0407
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 1
+      },
+      {
+        "id": "q04",
+        "category": "factual",
+        "question": "What numeric score range does a Lead Automation Agent assign to each lead?",
+        "answerable": true,
+        "topSimilarity": 0.1874,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1874
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1012
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0714
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0479
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0664
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.778
+      },
+      {
+        "id": "q05",
+        "category": "factual",
+        "question": "Which option does unpdf use to preserve PDF page numbers during ingestion?",
+        "answerable": true,
+        "topSimilarity": 0.1403,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1403
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1159
+          },
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.0763
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0542
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0627
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.857
+      },
+      {
+        "id": "q06",
+        "category": "factual",
+        "question": "How many vector dimensions do all Uveriq embedding providers output?",
+        "answerable": true,
+        "topSimilarity": 0.0788,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0788
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0875
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0496
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0732
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0413
+          }
+        ],
+        "evidenceRank": 3,
+        "docRank": 3,
+        "contextGroundedness": 0.4
+      },
+      {
+        "id": "q07",
+        "category": "factual",
+        "question": "How does Inngest handle exhausted retries during document ingestion?",
+        "answerable": true,
+        "topSimilarity": 0.1296,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1296
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0413
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1081
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.4714
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0739
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.929
+      },
+      {
+        "id": "q08",
+        "category": "factual",
+        "question": "What is the 3-tier LLM fallback order when Groq hits 429 rate limits?",
+        "answerable": true,
+        "topSimilarity": 0.0976,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0976
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1473
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0572
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0374
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0252
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.714
+      },
+      {
+        "id": "q09",
+        "category": "factual",
+        "question": "What default temperature and max_tokens are used for primary Groq chat inference?",
+        "answerable": true,
+        "topSimilarity": 0.27,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.27
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0861
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.085
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0298
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0538
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.875
+      },
+      {
+        "id": "q10",
+        "category": "factual",
+        "question": "How is grounded accuracy calculated on the chatbot analytics dashboard?",
+        "answerable": true,
+        "topSimilarity": 0.2276,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.2276
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1733
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1132
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0361
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1346
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.846
+      },
+      {
+        "id": "q11",
+        "category": "factual",
+        "question": "Which widget file is used to embed a Tool Agent on external sites?",
+        "answerable": true,
+        "topSimilarity": 0.1691,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1691
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1528
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.2072
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.113
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1315
+          }
+        ],
+        "evidenceRank": null,
+        "docRank": 3,
+        "contextGroundedness": 0.727
+      },
+      {
+        "id": "q12",
+        "category": "tabular",
+        "question": "What is the monthly price and message quota of the PRO plan?",
+        "answerable": true,
+        "topSimilarity": 0.3174,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.3174
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.2768
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1214
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.077
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0538
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.667
+      },
+      {
+        "id": "q13",
+        "category": "tabular",
+        "question": "How many chatbots and documents per bot are allowed on the FREE plan?",
+        "answerable": true,
+        "topSimilarity": 0.1561,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.1561
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.1349
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0719
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0408
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0374
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.778
+      },
+      {
+        "id": "q14",
+        "category": "tabular",
+        "question": "What is the rate limit in requests per minute for the SCALE plan?",
+        "answerable": true,
+        "topSimilarity": 0.1059,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.1059
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0977
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0711
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0423
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0945
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.625
+      },
+      {
+        "id": "q15",
+        "category": "tabular",
+        "question": "Which support tier is included with the ENTERPRISE plan?",
+        "answerable": true,
+        "topSimilarity": 0.157,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.157
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.1017
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0569
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0389
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0389
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 1,
+        "contextGroundedness": 0.6
+      },
+      {
+        "id": "q16",
+        "category": "tabular",
+        "question": "Does the STARTER plan support custom origins and lead capture?",
+        "answerable": true,
+        "topSimilarity": 0.1439,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.1439
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.1417
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1159
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0608
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0361
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 1,
+        "contextGroundedness": 0.556
+      },
+      {
+        "id": "q17",
+        "category": "tabular",
+        "question": "Which chunking strategy and max chunk chars are used for PDF files?",
+        "answerable": true,
+        "topSimilarity": 0.2903,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.2903
+          },
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.2773
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1035
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0568
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0787
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 1,
+        "contextGroundedness": 0.75
+      },
+      {
+        "id": "q18",
+        "category": "tabular",
+        "question": "What chunking strategy is used for CSV and TSV files?",
+        "answerable": true,
+        "topSimilarity": 0.2058,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.2058
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1456
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0951
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1257
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.1186
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.769
+      },
+      {
+        "id": "q19",
+        "category": "tabular",
+        "question": "How are Markdown files chunked and what is their overlap?",
+        "answerable": true,
+        "topSimilarity": 0.1385,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1385
+          },
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.1003
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0533
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.03
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0402
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 2,
+        "contextGroundedness": 0.8
+      },
+      {
+        "id": "q20",
+        "category": "tabular",
+        "question": "What chunking strategy preserves JSON array records or object key prefixes?",
+        "answerable": true,
+        "topSimilarity": 0.1975,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.1975
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1099
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1114
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0519
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1127
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.929
+      },
+      {
+        "id": "q21",
+        "category": "api",
+        "question": "What is the endpoint path and maximum message length for Chatbot Streaming Chat?",
+        "answerable": true,
+        "topSimilarity": 0.1301,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1301
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0829
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0626
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1162
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0355
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.667
+      },
+      {
+        "id": "q22",
+        "category": "api",
+        "question": "Which optional header enables NDJSON status events on the Tool Agent chat endpoint?",
+        "answerable": true,
+        "topSimilarity": 0.2958,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.2958
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1536
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1352
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1134
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1362
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.7
+      },
+      {
+        "id": "q23",
+        "category": "api",
+        "question": "What HTTP headers are exposed by the Tool Agent Streaming Chat endpoint?",
+        "answerable": true,
+        "topSimilarity": 0.2109,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.2109
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1664
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.2172
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1168
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0986
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.8
+      },
+      {
+        "id": "q24",
+        "category": "api",
+        "question": "Which endpoint returns public widget branding config for a Tool Agent?",
+        "answerable": true,
+        "topSimilarity": 0.0949,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0949
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0829
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1197
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0873
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1955
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.875
+      },
+      {
+        "id": "q25",
+        "category": "api",
+        "question": "What file formats and max size are accepted by the Document Upload endpoint?",
+        "answerable": true,
+        "topSimilarity": 0.1348,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1348
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.069
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0755
+          },
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.0977
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1174
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.857
+      },
+      {
+        "id": "q26",
+        "category": "api",
+        "question": "What protocol and timeout does the MCP Server Discovery endpoint use?",
+        "answerable": true,
+        "topSimilarity": 0.1642,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1642
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1018
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1084
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0632
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0389
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 2,
+        "contextGroundedness": 0.9
+      },
+      {
+        "id": "q27",
+        "category": "api",
+        "question": "What fields are sent to the Lead Capture Submission endpoint?",
+        "answerable": true,
+        "topSimilarity": 0.1288,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1288
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0595
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0643
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0364
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0294
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 2,
+        "contextGroundedness": 0.75
+      },
+      {
+        "id": "q28",
+        "category": "api",
+        "question": "What does HTTP 403 indicate on Uveriq chat endpoints?",
+        "answerable": true,
+        "topSimilarity": 0.1244,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1244
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1263
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0841
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1212
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.087
+          }
+        ],
+        "evidenceRank": null,
+        "docRank": 3,
+        "contextGroundedness": 0.462
+      },
+      {
+        "id": "q29",
+        "category": "security",
+        "question": "How are customer API keys stored in the database?",
+        "answerable": true,
+        "topSimilarity": 0.2991,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.2991
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1173
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1077
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0521
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0761
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.8
+      },
+      {
+        "id": "q30",
+        "category": "security",
+        "question": "Why does assertUrlIsSafe run at call time instead of only when saving a tool?",
+        "answerable": true,
+        "topSimilarity": 0.1713,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1713
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1461
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1231
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0422
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.09
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.882
+      },
+      {
+        "id": "q31",
+        "category": "security",
+        "question": "Which IPv4 ranges are blocked by the SSRF guard?",
+        "answerable": true,
+        "topSimilarity": 0.1008,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1008
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0323
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.5667
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0998
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.4833
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.714
+      },
+      {
+        "id": "q32",
+        "category": "security",
+        "question": "What IPv6 addresses are blocked by SSRF protection?",
+        "answerable": true,
+        "topSimilarity": 0.1194,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1194
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0625
+          },
+          {
+            "filename": "retrieval-notes.tsv",
+            "similarity": 0.1203
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.4833
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1169
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 1
+      },
+      {
+        "id": "q33",
+        "category": "security",
+        "question": "What are the timeout and response size limits for custom HTTP tool calls?",
+        "answerable": true,
+        "topSimilarity": 0.2253,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.2253
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1406
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1256
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1169
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.074
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 1
+      },
+      {
+        "id": "q34",
+        "category": "security",
+        "question": "What happens when Upstash Redis is unreachable during rate limit checks?",
+        "answerable": true,
+        "topSimilarity": 0.1478,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1478
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.1564
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0548
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.1002
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0328
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.917
+      },
+      {
+        "id": "q35",
+        "category": "security",
+        "question": "How are Razorpay webhook payloads verified before updating quotas?",
+        "answerable": true,
+        "topSimilarity": 0.0347,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0347
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0374
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0481
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0321
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 1
+      },
+      {
+        "id": "q36",
+        "category": "security",
+        "question": "How are Tool Agent RAG documents isolated from standard customer chatbots?",
+        "answerable": true,
+        "topSimilarity": 0.2388,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.2388
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1569
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1008
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0697
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.2215
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.9
+      },
+      {
+        "id": "q37",
+        "category": "factual",
+        "question": "How can an owner test a chatbot without generating an API key?",
+        "answerable": true,
+        "topSimilarity": 0.108,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.108
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0745
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1582
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1049
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1227
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.875
+      },
+      {
+        "id": "q38",
+        "category": "factual",
+        "question": "How are remote MCP tool URLs encoded after discovery?",
+        "answerable": true,
+        "topSimilarity": 0.1642,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1642
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1885
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0927
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0931
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.132
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.778
+      },
+      {
+        "id": "q39",
+        "category": "factual",
+        "question": "When does incremental conversation summarization trigger in Tool Agents?",
+        "answerable": true,
+        "topSimilarity": 0.1657,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1657
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1313
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.137
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0498
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1317
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 2,
+        "contextGroundedness": 0.733
+      },
+      {
+        "id": "q40",
+        "category": "factual",
+        "question": "What happens in lib/ai/retrieve.ts when pgvector returns zero matches?",
+        "answerable": true,
+        "topSimilarity": 0.2718,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.2718
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1263
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.059
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0544
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0385
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.917
+      },
+      {
+        "id": "q41",
+        "category": "factual",
+        "question": "How do you exclude a document from retrieval without deleting its chunks?",
+        "answerable": true,
+        "topSimilarity": 0.2039,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.2039
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1328
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1657
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0571
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0352
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.667
+      },
+      {
+        "id": "q42",
+        "category": "factual",
+        "question": "What code snippet formats are shown when generating a Tool Agent API key?",
+        "answerable": true,
+        "topSimilarity": 0.2803,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.2803
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1978
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1654
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1469
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0944
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 1,
+        "contextGroundedness": 0.9
+      },
+      {
+        "id": "q43",
+        "category": "paraphrased",
+        "question": "How does the platform stop a chatbot from making things up outside its uploaded files?",
+        "answerable": true,
+        "topSimilarity": 0.0761,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0761
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0592
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1127
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0275
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.06
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 2,
+        "contextGroundedness": 0.8
+      },
+      {
+        "id": "q44",
+        "category": "paraphrased",
+        "question": "What prevents duplicate vectors if an ingestion background job runs twice?",
+        "answerable": true,
+        "topSimilarity": 0.1117,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1117
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0635
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.062
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0275
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.038
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.625
+      },
+      {
+        "id": "q45",
+        "category": "paraphrased",
+        "question": "How does Uveriq avoid dropping an answer halfway through streaming when hitting token limits?",
+        "answerable": true,
+        "topSimilarity": 0.1545,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1545
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1256
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1044
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1223
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0446
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.769
+      },
+      {
+        "id": "q46",
+        "category": "paraphrased",
+        "question": "Which pricing tier costs under $25 per month and gives more than 1000 messages?",
+        "answerable": true,
+        "topSimilarity": 0.0488,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0488
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0365
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0335
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0424
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0242
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 1,
+        "contextGroundedness": 0.429
+      },
+      {
+        "id": "q47",
+        "category": "paraphrased",
+        "question": "How do you stop attackers from tricking a custom tool into reading cloud metadata endpoints?",
+        "answerable": true,
+        "topSimilarity": 0.0619,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0619
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0558
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.6727
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0856
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.6273
+          }
+        ],
+        "evidenceRank": 5,
+        "docRank": 3,
+        "contextGroundedness": 0.818
+      },
+      {
+        "id": "q48",
+        "category": "paraphrased",
+        "question": "What keeps conversation compression costs flat as chat sessions become very long?",
+        "answerable": true,
+        "topSimilarity": 0.0391,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0391
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0831
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0207
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.6273
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.088
+          }
+        ],
+        "evidenceRank": 4,
+        "docRank": 1,
+        "contextGroundedness": 0.857
+      },
+      {
+        "id": "q49",
+        "category": "paraphrased",
+        "question": "How do visitors submit their email when the bot cannot find an answer?",
+        "answerable": true,
+        "topSimilarity": 0.0915,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0915
+          },
+          {
+            "filename": "pricing-plans.csv",
+            "similarity": 0.0969
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0376
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0431
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0545
+          }
+        ],
+        "evidenceRank": 1,
+        "docRank": 1,
+        "contextGroundedness": 0.917
+      },
+      {
+        "id": "q50",
+        "category": "paraphrased",
+        "question": "What error status code comes back when a customer calls the API from an unlisted domain?",
+        "answerable": true,
+        "topSimilarity": 0.1301,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.1301
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0473
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0835
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1047
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.022
+          }
+        ],
+        "evidenceRank": 2,
+        "docRank": 2,
+        "contextGroundedness": 1
+      },
+      {
+        "id": "q51",
+        "category": "unanswerable",
+        "question": "What is Uveriq's SOC 2 Type II auditor firm name and certification date?",
+        "answerable": false,
+        "topSimilarity": 0.0679,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0679
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0481
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0243
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0288
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0394
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q52",
+        "category": "unanswerable",
+        "question": "Does Uveriq offer a native mobile SDK for SwiftUI on iOS?",
+        "answerable": false,
+        "topSimilarity": 0.0974,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0974
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0414
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0568
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.121
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0213
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q53",
+        "category": "unanswerable",
+        "question": "What annual discount percentage does Uveriq apply to yearly subscriptions?",
+        "answerable": false,
+        "topSimilarity": 0.0879,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0879
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0765
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0613
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0667
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0673
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q54",
+        "category": "unanswerable",
+        "question": "Which AWS region hosts Uveriq's primary Kubernetes cluster?",
+        "answerable": false,
+        "topSimilarity": 0.1388,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1388
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0546
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0607
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0658
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1003
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q55",
+        "category": "unanswerable",
+        "question": "Who is Uveriq's Chief Financial Officer?",
+        "answerable": false,
+        "topSimilarity": 0.078,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.078
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0952
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.057
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0489
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0744
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q56",
+        "category": "unanswerable",
+        "question": "How do I configure Okta SAML Single Sign-On metadata XML in Uveriq?",
+        "answerable": false,
+        "topSimilarity": 0.1065,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1065
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0977
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0724
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0332
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0395
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q57",
+        "category": "unanswerable",
+        "question": "What is the exact fine-tuning GPU cost per million tokens on Uveriq?",
+        "answerable": false,
+        "topSimilarity": 0.1175,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.1175
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0641
+          },
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.1087
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0821
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0507
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q58",
+        "category": "unanswerable",
+        "question": "Does Uveriq support GraphQL subscriptions for voice audio streaming?",
+        "answerable": false,
+        "topSimilarity": 0.102,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.102
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.1046
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0724
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0745
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0855
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q59",
+        "category": "unanswerable",
+        "question": "What is the SLA penalty credit percentage if uptime drops below 99.9%?",
+        "answerable": false,
+        "topSimilarity": 0.0268,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "security-policy.txt",
+            "similarity": 0.0268
+          },
+          {
+            "filename": "api-reference.json",
+            "similarity": 0.0577
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0913
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0966
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.0625
+          }
+        ],
+        "abstainedByThreshold": true
+      },
+      {
+        "id": "q60",
+        "category": "unanswerable",
+        "question": "How many employees work at Uveriq's London headquarters?",
+        "answerable": false,
+        "topSimilarity": 0.0488,
+        "usedLexicalFallback": false,
+        "topDocs": [
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0488
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0441
+          },
+          {
+            "filename": "onboarding-faq.txt",
+            "similarity": 0.028
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0379
+          },
+          {
+            "filename": "product-guide.md",
+            "similarity": 0.0566
+          }
+        ],
+        "abstainedByThreshold": true
+      }
+    ]
+  }
+}

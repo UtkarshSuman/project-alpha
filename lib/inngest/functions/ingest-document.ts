@@ -36,7 +36,7 @@
 import { inngest } from "@/lib/inngest/client";
 import { prisma } from "@/lib/db/prisma";
 import { getFromStorage } from "@/lib/storage";
-import { chunkText } from "@/lib/ai/chunk";
+import { chunkDocumentByType } from "@/lib/ai/chunk";
 import { embedTexts } from "@/lib/ai/embeddings";
 import { extractText, getDocumentProxy } from "unpdf";
 import { nanoid } from "nanoid";
@@ -92,22 +92,45 @@ export const ingestDocument = inngest.createFunction(
 
       const buffer = await getFromStorage(document.storageUrl);
       let text = "";
+      let pages: string[] | undefined;
 
       if (document.fileType === "pdf") {
         const pdf = await getDocumentProxy(new Uint8Array(buffer));
-        const result = await extractText(pdf, { mergePages: true });
-        text = Array.isArray(result.text) ? result.text.join("\n\n") : (result.text ?? "");
+        const result = await extractText(pdf, { mergePages: false });
+        if (Array.isArray(result.text)) {
+          pages = result.text;
+          text = result.text.join("\n\n");
+        } else {
+          text = result.text ?? "";
+        }
       } else {
         text = buffer.toString("utf-8");
       }
 
       if (!text.trim()) throw new Error("No extractable text found in this document");
 
-      return { text, chatbotId: document.chatbotId };
+      return {
+        text,
+        pages,
+        fileType: document.fileType,
+        filename: document.filename,
+        chatbotId: document.chatbotId,
+      };
     });
 
     // --- Step 2: chunk ---
-    const chunks = await step.run("chunk-text", async () => chunkText(parsed.text));
+    const chunks = await step.run("chunk-text", async () => {
+      const { chunks: resultChunks, strategy } = chunkDocumentByType({
+        text: parsed.text,
+        fileType: parsed.fileType,
+        pages: parsed.pages,
+        filename: parsed.filename,
+      });
+      console.info(
+        `[ingest:inngest] Document "${parsed.filename}" (${parsed.fileType}) -> strategy="${strategy}", chunks=${resultChunks.length}`
+      );
+      return resultChunks;
+    });
 
     // --- Step 3: embed + store (idempotent) ---
     await step.run("embed-and-store", async () => {

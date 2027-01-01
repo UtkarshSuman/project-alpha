@@ -7,7 +7,9 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "test:db": "node scripts/test-db-connection.mjs"
+    "test:db": "node scripts/test-db-connection.mjs",
+    "eval:rag": "node evals/run-eval.mjs",
+    "eval:rag:ab": "node evals/run-eval.mjs --compare-baseline"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.111.0",

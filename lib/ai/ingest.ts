@@ -8,14 +8,14 @@
 
 import { prisma } from "@/lib/db/prisma";
 import { getFromStorage } from "@/lib/storage";
-import { chunkText } from "@/lib/ai/chunk";
+import { chunkDocumentByType } from "@/lib/ai/chunk";
 import { embedTexts } from "@/lib/ai/embeddings";
 import { extractText, getDocumentProxy } from "unpdf";
 import { nanoid } from "nanoid";
 
 export async function processDocument(
   documentId: string
-): Promise<{ success: boolean; chunkCount?: number; error?: string }> {
+): Promise<{ success: boolean; chunkCount?: number; strategy?: string; error?: string }> {
   try {
     const document = await prisma.document.findUnique({
       where: { id: documentId },
@@ -32,11 +32,13 @@ export async function processDocument(
 
     const buffer = await getFromStorage(document.storageUrl);
     let text = "";
+    let pages: string[] | undefined;
 
     if (document.fileType === "pdf") {
       const pdf = await getDocumentProxy(new Uint8Array(buffer));
-      const result = await extractText(pdf, { mergePages: true });
-      text = Array.isArray(result.text) ? result.text.join("\n\n") : (result.text ?? "");
+      const result = await extractText(pdf, { mergePages: false });
+      pages = Array.isArray(result.text) ? result.text : [result.text ?? ""];
+      text = pages.join("\n\n");
     } else {
       text = buffer.toString("utf-8");
     }
@@ -50,10 +52,18 @@ export async function processDocument(
       data: { status: "EMBEDDING" },
     });
 
-    const chunks = chunkText(text);
+    const { chunks, strategy } = chunkDocumentByType({
+      text,
+      fileType: document.fileType,
+      pages,
+      filename: document.filename,
+    });
     if (chunks.length === 0) {
       throw new Error("Document text could not be chunked");
     }
+    console.info(
+      `[ingest] Document "${document.filename}" (${document.fileType}) -> strategy="${strategy}", chunks=${chunks.length}`
+    );
 
     // Clear old chunks for idempotency
     await prisma.documentChunk.deleteMany({ where: { documentId } });
@@ -96,7 +106,7 @@ export async function processDocument(
       }
     }
 
-    return { success: true, chunkCount: chunkIndex };
+    return { success: true, chunkCount: chunkIndex, strategy };
   } catch (err: any) {
     console.error(`Ingestion error for document ${documentId}:`, err);
     await prisma.document

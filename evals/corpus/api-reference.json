@@ -1,0 +1,58 @@
+{
+  "endpoints": [
+    {
+      "name": "Chatbot Streaming Chat",
+      "method": "POST",
+      "path": "/api/chat/{chatbotId}",
+      "auth": "Bearer API key (or dashboard session for Playground)",
+      "maxMessageLength": 2000,
+      "responseFormat": "text/plain UTF-8 streaming response",
+      "headers": ["Content-Type: application/json", "Authorization: Bearer <key>"]
+    },
+    {
+      "name": "Tool Agent Streaming Chat",
+      "method": "POST",
+      "path": "/api/chat/tool/{serviceId}",
+      "auth": "Bearer API key (or dashboard session for Playground)",
+      "optionalHeader": "X-Stream-Events: 1",
+      "streamProtocol": "NDJSON status events (thinking, tool_start, tool_done) followed by assistant text chunks",
+      "exposedHeaders": ["X-Session-Id", "X-Stream-Format"]
+    },
+    {
+      "name": "Tool Agent Public Config",
+      "method": "GET",
+      "path": "/api/chat/tool/{serviceId}/config",
+      "auth": "None (public widget configuration)",
+      "returns": ["widgetTitle", "widgetColor", "welcomeMessage"]
+    },
+    {
+      "name": "Document Upload",
+      "method": "POST",
+      "path": "/api/chatbots/{chatbotId}/documents",
+      "auth": "Authenticated organization session",
+      "supportedFormats": ["pdf", "txt", "csv", "tsv", "md", "markdown", "json"],
+      "maxFileSizeMb": 10
+    },
+    {
+      "name": "MCP Server Discovery and Registration",
+      "method": "POST",
+      "path": "/api/tool-agents/{toolAgentId}/mcp",
+      "auth": "Authenticated organization session",
+      "protocol": "JSON-RPC 2.0 over Streamable HTTP (2024-11-05)",
+      "timeoutMs": 10000
+    },
+    {
+      "name": "Lead Capture Submission",
+      "method": "POST",
+      "path": "/api/chat/{chatbotId}/lead",
+      "auth": "Public widget origin check",
+      "fields": ["sessionId", "email", "question"]
+    }
+  ],
+  "errorCodes": [
+    { "status": 400, "meaning": "Missing or invalid request body, or message exceeds 2000 characters" },
+    { "status": 401, "meaning": "Invalid, revoked, or missing API key or organization session" },
+    { "status": 403, "meaning": "Disallowed request origin or monthly message quota exceeded" },
+    { "status": 429, "meaning": "Per-API-key Upstash Redis rate limit exceeded" }
+  ]
+}

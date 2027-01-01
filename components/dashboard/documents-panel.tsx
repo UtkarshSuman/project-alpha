@@ -194,12 +194,12 @@ export function DocumentsPanel({
           {uploading ? "Ingesting document..." : "Click to upload or drag files here"}
         </p>
         <p className="mt-1 text-xs text-muted">
-          Supports PDF and TXT documents up to 10MB
+          Supports PDF, TXT, CSV, TSV, MD, and JSON files up to 10MB
         </p>
         <input
           ref={inputRef}
           type="file"
-          accept=".pdf,.txt,application/pdf,text/plain"
+          accept=".pdf,.txt,.csv,.tsv,.md,.markdown,.json,application/pdf,text/plain,text/csv,text/tab-separated-values,text/markdown,application/json"
           className="hidden"
           disabled={uploading}
           onChange={(e) => handleFiles(e.target.files)}
