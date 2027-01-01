@@ -1,8 +1,38 @@
 # Uveriq — Multi-Tenant AI Service Control Plane
 
 <p align="center">
+  <strong>Create ready-to-serve AI services:</strong>&nbsp;
+  <strong>Chatbot (Multi-Memory RAG)</strong> &nbsp;•&nbsp;
+  <strong>Tool Agent (REST + MCP + RAG)</strong> &nbsp;•&nbsp;
+  <strong>Automation (Task & Lead Workflows)</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/PostgreSQL_+_pgvector-4169E1?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL + pgvector" />
+  <img src="https://img.shields.io/badge/Prisma-2D3748?style=for-the-badge&logo=prisma&logoColor=white" alt="Prisma" />
+  <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Groq-F55036?style=for-the-badge&logo=groq&logoColor=white" alt="Groq" />
+  <img src="https://img.shields.io/badge/Google_Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini" />
+  <img src="https://img.shields.io/badge/MCP-111827?style=for-the-badge&logo=modelcontextprotocol&logoColor=white" alt="Model Context Protocol" />
+  <img src="https://img.shields.io/badge/Inngest-6366F1?style=for-the-badge&logo=inngest&logoColor=white" alt="Inngest" />
+  <img src="https://img.shields.io/badge/Upstash_Redis-00E9A3?style=for-the-badge&logo=redis&logoColor=111827" alt="Upstash Redis" />
+  <img src="https://img.shields.io/badge/Razorpay-0C2451?style=for-the-badge&logo=razorpay&logoColor=3395FF" alt="Razorpay" />
+  <img src="https://img.shields.io/badge/NextAuth-000000?style=for-the-badge&logo=auth0&logoColor=white" alt="NextAuth" />
+</p>
+
+<p align="center">
   <img src="public/webscreenshots/UveriqHomePage.png" alt="Uveriq Home Page and AI Service Control Plane" width="100%" />
 </p>
+
+| Ready-to-Serve Service | What It Does | Status |
+| :--- | :--- | :---: |
+| **🤖 Chatbot (Multi-Memory RAG)** | Grounded knowledge-base chatbots across **3 memory types** (`simple`, `short_term`, `long_term`), file-type-aware chunking, hybrid RRF retrieval, custom guardrails, fallback lead capture, and embeddable widgets. | **Live** |
+| **⚡ Tool Agent** | Multi-round function-calling agents unifying **custom REST APIs**, **remote MCP servers** (Streamable HTTP JSON-RPC 2.0), one-click public API tools, and isolated per-agent RAG — protected by call-time DNS SSRF guards. | **Live** |
+| **🔄 Automation** | Lead qualification & follow-up drafting engine evolving into a full **Task Automation Workflow** builder with multi-step triggers and actions. | **Beta / Roadmap** |
 
 **Uveriq** is a full-stack, multi-tenant AI SaaS platform for building, grounding, orchestrating, testing, embedding, and monitoring production AI services from a single control plane. Organizations can deploy **RAG Chatbots** (across three memory modes), **Tool-Calling Agents** (unifying REST APIs, remote **MCP** servers, and isolated RAG knowledge bases), and an upcoming **Task Automation Workflow** engine — all backed by API-key-authenticated streaming endpoints, embeddable vanilla JS widgets, Razorpay billing, live analytics, and a quantitative **60-question Retrieval & Faithfulness Evaluation suite**.
 
